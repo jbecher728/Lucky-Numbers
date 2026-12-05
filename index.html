@@ -11,7 +11,7 @@
    LAYOUT: game cards in the header, slip + controls, then heat grid, odds, checker, data. */
 :root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#101216);--card:light-dark(#fff,#191c22);--ink:light-dark(#14161b,#eef0f4);--mute:light-dark(#5d6370,#9aa1ad);--line:light-dark(#e2e4e9,#2a2e37);--g:#c8102e;--gi:#fff}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-body[data-g=mm],[data-c=mm]{--g:#e3a400;--gi:#1a1400}body[data-g=lotto],[data-c=lotto]{--g:#0b5cad;--gi:#fff}[data-c=pb]{--g:#c8102e;--gi:#fff}
+body[data-g=home]{--g:#1d2330;--gi:#fff}body[data-g=mm],[data-c=mm]{--g:#e3a400;--gi:#1a1400}body[data-g=lotto],[data-c=lotto]{--g:#0b5cad;--gi:#fff}[data-c=pb]{--g:#c8102e;--gi:#fff}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
 h1,h2{line-height:1.05;text-wrap:balance;margin:0 0 8px}h1{font-size:clamp(30px,5vw,44px);font-weight:800}h2{font-size:26px;font-weight:800}
@@ -33,22 +33,40 @@ button.pri{background:var(--g);color:var(--gi);border-color:var(--g);font-weight
 
 <style>
 header{background:var(--g);color:var(--gi);transition:background .3s}
-.games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
-@media(max-width:820px){.games{grid-template-columns:minmax(0,1fr)}}
-.gcard{display:block;text-decoration:none;color:var(--ink);background:var(--card);border-radius:16px;padding:14px 16px;border:3px solid transparent;box-shadow:0 2px 10px rgba(0,0,0,.12)}
-.gcard[aria-current]{border-color:var(--ink)}
-.gcard .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
-.gcard strong{font-size:18px}.gcard .balls{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}
-.gcard .nx{font-size:14px;color:var(--mute)}.gcard .nx b{color:var(--ink)}
-.jp{font-size:26px;font-weight:800;line-height:1.1;margin-top:6px}.jp small{font-size:13px;font-weight:400;color:var(--mute)}
-.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--g);margin-right:6px}
+header.band{padding-bottom:0}
+.tabs{display:flex;gap:6px;margin-top:20px;overflow-x:auto;scrollbar-width:none}
+.tabs a{flex:1 1 0;min-width:96px;max-width:240px;display:flex;flex-direction:column;justify-content:center;min-height:56px;padding:8px 14px;border-radius:14px 14px 0 0;background:rgba(255,255,255,.14);color:inherit;text-decoration:none;font-weight:700;line-height:1.2}
+.tabs a small{font-weight:400;font-size:13px;opacity:.85}
+.tabs a[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.tabs a[aria-selected=true] small{opacity:1;color:var(--mute)}
+
 </style>
 <header class="band"><div class="wrap">
   <h1>Lucky Numbers</h1>
-  <p style="margin:0;opacity:.9;max-width:64ch">Latest results and your lines for the next drawing. Zero guarantee, but hey, ya never know!</p>
-  <nav class="games" id="games" aria-label="Game"></nav>
+  <p style="margin:0;opacity:.9;max-width:64ch">Current results, jackpots, and your lines for the next drawing. Zero guarantee, but hey, ya never know!</p>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Sections"></nav>
 </div></header>
 
+<style>
+.home{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+@media(max-width:900px){.home{grid-template-columns:minmax(0,1fr)}}
+.gcard{border-top:8px solid var(--g)}
+.gcard .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.gcard h2{margin:0}.gcard .balls{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 4px}
+.jp{font-size:clamp(28px,4vw,36px);font-weight:800;line-height:1.1;margin-top:12px}.jp small{display:block;font-size:13px;font-weight:400;color:var(--mute);margin-top:2px}
+.gcard .nx{margin:10px 0 0;color:var(--mute)}.gcard .nx b{color:var(--ink)}
+.recent{list-style:none;padding:0;margin:14px 0 0;border-top:1px solid var(--line)}
+.recent li{display:flex;align-items:center;gap:4px;padding:7px 0;border-bottom:1px dashed var(--line);flex-wrap:wrap}.recent li span.d{width:7.5em;font-size:13px;color:var(--mute)}
+.go{display:inline-flex;align-items:center;min-height:44px;margin-top:16px;padding:0 20px;border-radius:999px;background:var(--g);color:var(--gi);font-weight:700;text-decoration:none}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--g);margin-right:6px;vertical-align:middle}
+.latest{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:14px}.latest .sm{margin-right:6px}
+</style>
+<section class="band" id="homeView" hidden><div class="wrap">
+  <div class="home" id="home"></div>
+  <p class="sm mute" id="homeNote" style="margin-top:18px"></p>
+</div></section>
+
+<div id="gameView">
 <style>
 .main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;align-items:start}
 @media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
@@ -75,6 +93,7 @@ header{background:var(--g);color:var(--gi);transition:background .3s}
 </style>
 <section class="band"><div class="wrap main">
   <div class="card">
+    <div class="latest" id="latest"></div>
     <div class="nextd">
       <div><div class="sm mute" id="nxLbl">Next drawing</div><div class="when" id="nxWhen">…</div><div class="sm" id="nxJp"></div></div>
       <div><div class="sm mute" style="margin-bottom:4px">How many lines</div><div class="seg" id="cnt" role="group" aria-label="How many lines"></div></div>
@@ -173,6 +192,7 @@ table{width:100%;border-collapse:collapse;margin-top:10px}td,th{padding:7px 4px;
   </details>
   <p class="sm mute" style="margin-top:16px">Results: New York State Open Data (data.ny.gov), the official lottery results feed. Jackpots: Powerball and Mega Millions official sites and LotteryUSA, refreshed daily. They're estimates, so check before you buy. Drawing days follow each game's regular schedule. Holidays or schedule changes may not be shown. Play only what you can afford to lose. In New York, call 1-877-8-HOPENY, or text HOPENY (467369), for free, confidential help.</p>
 </div></section>
+</div>
 
 <script>
 {
@@ -249,10 +269,20 @@ const ballH=(v,cls,hit)=>`<span class="ball${cls}${hit?" hit":""}">${pad(v)}</sp
 
 const money=v=>v>=1e9?"$"+(v/1e9).toFixed(2).replace(/\.?0+$/,"")+" billion":v>=1e6?"$"+(v/1e6).toFixed(1).replace(/\.0$/,"")+" million":"$"+Math.round(v).toLocaleString();
 function jackpot(g){const j=JP[g],sd=sched(g);if(!j||!j.amount)return null;return{amt:money(j.amount),cash:j.cash?money(j.cash):"",fresh:j.for>=sd.next,for:j.for}}
-function renderGames(){$("games").innerHTML=Object.keys(G).map(g=>{const c=G[g],r=draws(g)[0],sd=sched(g);const behind=r.d<sd.prev;
- return`<a class="gcard" data-c="${g}" href="#${c.hash}"${g===S.g?' aria-current="page"':""}><div class="top"><strong><span class="dot"></span>${c.name}</strong><span class="sm mute">${pretty(r.d)}</span></div>
- <div class="balls">${r.m.map(v=>ballH(v," s")).join("")}${c.sp?ballH(r.s," s sp"):""}</div>
- ${(j=>j?`<div class="jp">${j.amt} <small>${j.fresh?"jackpot"+(j.cash?" · "+j.cash+" cash":""):"jackpot for "+pretty(j.for)+", may have changed"}</small></div>`:"")(jackpot(g))}<div class="nx">Next draw: <b>${pretty(sd.next,{weekday:"long"})}</b> · ${sd.rel}${behind?`<br><span>Results for ${pretty(sd.prev)} aren't loaded yet</span>`:""}</div></a>`}).join("")}
+const VIEWS=["home",...Object.keys(G)];
+function viewHash(v){return v==="home"?"home":G[v].hash}
+function renderTabs(){$("tabs").innerHTML=VIEWS.map(v=>{const sel=v===S.view;const j=v==="home"?null:jackpot(v);
+ return`<a role="tab" id="tab-${v}" href="#${viewHash(v)}" aria-selected="${sel}" tabindex="${sel?0:-1}" ${v==="home"?"":`data-c="${v}"`}>${v==="home"?"Home":`<span><span class="dot"></span>${G[v].name}</span>`}<small>${v==="home"?"All results":j&&j.fresh?j.amt:"&nbsp;"}</small></a>`}).join("")}
+function renderHome(){$("home").innerHTML=Object.keys(G).map(g=>{const c=G[g],rows=draws(g),r=rows[0],sd=sched(g),j=jackpot(g),behind=r.d<sd.prev;
+ return`<article class="card gcard" data-c="${g}"><div class="top"><h2><span class="dot"></span>${c.name}</h2><span class="sm mute">${pretty(r.d,{weekday:"long"})}</span></div>
+ <div class="balls">${r.m.map(v=>ballH(v,"")).join("")}${c.sp?ballH(r.s," sp"):""}</div>
+ ${behind?`<p class="sm mute" style="margin:4px 0 0">Results for ${pretty(sd.prev)} aren't loaded yet.</p>`:""}
+ ${j?`<div class="jp">${j.amt}<small>${j.fresh?`Jackpot for ${pretty(sd.next,{weekday:"long"})}${j.cash?" · "+j.cash+" cash":""}`:`Last known jackpot (for ${pretty(j.for)}). May have changed.`}</small></div>`:""}
+ <p class="nx">Next draw: <b>${pretty(sd.next,{weekday:"long"})}</b> · ${sd.rel}</p>
+ <ul class="recent">${rows.slice(1,4).map(x=>`<li><span class="d">${pretty(x.d)}</span>${x.m.map(v=>ballH(v," s")).join("")}${c.sp?ballH(x.s," s sp"):""}</li>`).join("")}</ul>
+ <a class="go" href="#${c.hash}">Get my ${c.name} lines</a></article>`}).join("");
+ $("homeNote").textContent=`Results from New York State Open Data. ${LIVE?"Loaded live.":"Last updated "+UPDATED+"."} Jackpots are estimates from the official game sites and LotteryUSA.`}
+function renderLatest(){const c=G[S.g],r=cur.rows[0];$("latest").innerHTML=`<span class="sm mute">Latest draw · ${pretty(r.d)}</span>${r.m.map(v=>ballH(v," s")).join("")}${c.sp?ballH(r.s," s sp"):""}`}
 function renderSlip(){const c=G[S.g],hits=parseWin(),N=S.count[S.g];
  $("nxLbl").textContent=`${c.name} · next drawing ${cur.sd.rel}`;$("nxWhen").textContent=pretty(cur.sd.next,{weekday:"long",month:"long"});const j=jackpot(S.g);$("nxJp").textContent=j?(j.fresh?`Jackpot: ${j.amt}${j.cash?" (cash value "+j.cash+")":""}`:`Last known jackpot: ${j.amt} (for ${pretty(j.for)}). The new amount isn't loaded yet.`):"";
  $("cnt").innerHTML=COUNTS.map(v=>`<button data-n="${v}" aria-pressed="${v===N}">${v}</button>`).join("");
@@ -320,13 +350,14 @@ const TIPS={pb:["Matching just the Powerball wins $4. About 1 in 25 lines wins s
 const COMMON=["Play more lines in the same drawing. It's the only thing that changes your odds.","Join a lottery pool to buy more lines, and put the split in writing.","Check every ticket and enter second-chance drawings. Small prizes often go unclaimed.","Set a fixed weekly budget. Over time, every game pays back less than you spend."];
 function renderSliders(){const L=["Last 30 days","Last 60 days","Last 90 days","Overdue"];$("sliders").innerHTML=L.map((l,i)=>`<div class="rng"><label for="w${i}" style="margin:0;font-weight:400">${l}</label><input type="range" id="w${i}" min="0" max="100" step="5" value="${S.w[i]}"><output id="o${i}">${S.w[i]}%</output></div>`).join("");
  L.forEach((_,i)=>$("w"+i).addEventListener("input",e=>{S.w[i]=+e.target.value;$("o"+i).textContent=S.w[i]+"%";S.preset="custom";$("preset").value="custom";refresh()}))}
-function all(){document.body.dataset.g=S.g;$("lines").value=S.count[S.g];$("tips").innerHTML=[...TIPS[S.g],...COMMON].map(t=>`<li style="margin:6px 0">${t}</li>`).join("");refresh()}
-function refresh(){ls.set("ln-settings",S);cur=build(S.g);renderGames();renderSlip();renderDesc();renderHow();renderHeat();renderOdds();renderCheck();renderData()}
+function all(){const home=S.view==="home";document.body.dataset.g=home?"home":S.g;$("homeView").hidden=!home;$("gameView").hidden=home;if(home){ls.set("ln-settings",S);renderTabs();renderHome();return}$("lines").value=S.count[S.g];$("tips").innerHTML=[...TIPS[S.g],...COMMON].map(t=>`<li style="margin:6px 0">${t}</li>`).join("");refresh()}
+function refresh(){ls.set("ln-settings",S);renderTabs();if(S.view==="home"){renderHome();return}cur=build(S.g);renderLatest();renderSlip();renderDesc();renderHow();renderHeat();renderOdds();renderCheck();renderData()}
 const API={pb:"d6yy-54nr",mm:"5xaw-6ayf",lotto:"6nbc-h7bj"};
 async function live(){for(const g of Object.keys(G)){try{const c=G[g];const r=await fetch(`https://data.ny.gov/resource/${API[g]}.json?$order=draw_date%20DESC&$limit=200`);if(!r.ok)continue;const js=await r.json();
  const rows=js.map(o=>{const v=String(o.winning_numbers||"").match(/\d+/g)||[];if(c.sp&&v.length===c.k){const f=Object.keys(o).find(x=>/mega|ball/i.test(x));if(f)v.push(o[f])}return(o.draw_date||"").slice(0,10)+" "+v.slice(0,c.k+(c.sp?1:0)).map(Number).join(" ")}).filter(s=>s.split(" ").length===c.k+(c.sp?2:1));
  if(rows.length>50&&rows[0].slice(0,10)>RAW[g].slice(0,10)){RAW[g]=rows.join(";");RAWV++;LIVE=true}}catch(e){}}if(RAWV)refresh()}
-function fromHash(){const k=Object.keys(G).find(x=>G[x].hash===location.hash.slice(1));if(k&&k!==S.g){S.g=k;nudge=0;$("win1").value="";all()}}
+function hashView(){const h=location.hash.slice(1);if(!h||h==="home")return"home";return Object.keys(G).find(x=>G[x].hash===h)||null}
+function fromHash(){const v=hashView();if(!v||v===S.view)return;S.view=v;if(v!=="home"&&v!==S.g){S.g=v;nudge=0;$("win1").value=""}all();window.scrollTo(0,0)}
 $("method").value=S.method;$("preset").value=S.preset;$("fBday").checked=S.bday;$("fOdd").checked=S.odd;$("fSpread").checked=S.spread;renderSliders();
 $("method").addEventListener("change",e=>{S.method=e.target.value;nudge=0;refresh()});
 $("preset").addEventListener("change",e=>{S.preset=e.target.value;if(PRESETS[S.preset]){S.w=PRESETS[S.preset].slice();renderSliders()}refresh()});
@@ -345,7 +376,8 @@ $("addBtn").addEventListener("click",()=>{const c=G[S.g];const got=[],bad=[];$("
  $("addMsg").textContent=`Added ${got.length} drawing${got.length===1?"":"s"}.`+(bad.length?` Couldn't read ${bad.length} line${bad.length>1?"s":""}: ${bad.slice(0,2).join(" | ")}`:"");if(got.length){$("paste").value=bad.join("\n");refresh()}});
 $("clrBtn").addEventListener("click",()=>{try{localStorage.removeItem("ln-add-"+S.g)}catch(e){}$("addMsg").textContent="Removed the results you added.";refresh()});
 window.addEventListener("hashchange",fromHash);
-const h0=Object.keys(G).find(x=>G[x].hash===location.hash.slice(1));if(h0)S.g=h0;all();live();
+S.view=hashView()||"home";if(S.view!=="home")S.g=S.view;all();live();
+$("tabs").addEventListener("keydown",e=>{if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return;const i=VIEWS.indexOf(S.view)+(e.key==="ArrowRight"?1:-1);const v=VIEWS[(i+VIEWS.length)%VIEWS.length];location.hash=viewHash(v);setTimeout(()=>$("tab-"+v)&&$("tab-"+v).focus(),0)});
 }
 </script>
 </body></html>

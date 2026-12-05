@@ -6,6 +6,7 @@ Zero guarantee, but hey, ya never know!
 
 ## Features
 
+- **Home tab** with current results for all three games: the latest numbers, the three draws before that, the jackpot and the next draw. Each game also has its own tab.
 - **Latest results, jackpot and next draw:** each game shows its most recent winning numbers, the draw date, the current estimated jackpot (and cash value), and the day and date of the next drawing.
 - **How these lines were chosen:** a step-by-step explanation of the method, using the real numbers behind your lines. Each line also has a tag showing its hot, mid and cold numbers, its total, and its odd count.
 - **1, 2, 5, 10, 20 or 50 lines per game.** The set stays the same until the next drawing. Press **New set** to get another one.
