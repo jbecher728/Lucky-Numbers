@@ -5,6 +5,7 @@ import json
 import pathlib
 import re
 import urllib.request
+from zoneinfo import ZoneInfo
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "draws.json"
@@ -39,6 +40,72 @@ def to_row(rec, k, special):
     return date + " " + " ".join(str(int(n)) for n in nums[:need])
 
 
+# ---- jackpots (best effort: keep the previous value if a source can't be read) ----
+UA = {"User-Agent": "Mozilla/5.0 (lucky-numbers updater)"}
+SCHED = {"pb": ([0, 2, 5], (22, 59)), "mm": ([1, 4], (23, 0)), "lotto": ([2, 5], (20, 15))}  # Mon=0
+MIN_JP = {"pb": 20e6, "mm": 20e6, "lotto": 1e6}
+
+
+def next_draw(game):
+    days, (h, m) = SCHED[game]
+    now = dt.datetime.now(ZoneInfo("America/New_York"))
+    for i in range(9):
+        d = (now + dt.timedelta(days=i)).date()
+        if d.weekday() in days and (i > 0 or (now.hour, now.minute) < (h, m)):
+            return d.isoformat()
+
+
+def get(url, data=None, headers=None):
+    req = urllib.request.Request(url, data=data, headers={**UA, **(headers or {})})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return r.read().decode("utf-8", "replace")
+
+
+def money(num, unit):
+    v = float(num.replace(",", ""))
+    return v * {"million": 1e6, "billion": 1e9}.get(unit.lower(), 1)
+
+
+AMT = r"\$\s*([\d.,]+)\s*(Million|Billion)"
+
+
+def jp_powerball():
+    html = get("https://www.powerball.com/")
+    a = re.search(r"Estimated Jackpot.{0,600}?" + AMT, html, re.S | re.I)
+    c = re.search(r"Cash Value.{0,300}?" + AMT, html, re.S | re.I)
+    return money(*a.groups()), (money(*c.groups()) if c else None)
+
+
+def jp_megamillions():
+    raw = get("https://www.megamillions.com/cmspages/utilservice.asmx/GetLatestDrawData",
+              data=b"{}", headers={"Content-Type": "application/json; charset=utf-8"})
+    inner = json.loads(json.loads(raw)["d"])
+    j = inner["Jackpot"]
+    return float(j["NextPrizePool"]), float(j.get("NextCashValue") or 0) or None
+
+
+def jp_lotto():
+    html = get("https://www.lotteryusa.com/new-york/lotto/")
+    a = re.search(r"(?:Est\.?|Estimated|Next)\s*jackpot.{0,200}?" + AMT, html, re.S | re.I)
+    return money(*a.groups()), None
+
+
+def update_jackpots(data):
+    jps = data.setdefault("jackpots", {})
+    for game, fn, src in (("pb", jp_powerball, "powerball.com"),
+                          ("mm", jp_megamillions, "megamillions.com"),
+                          ("lotto", jp_lotto, "lotteryusa.com")):
+        try:
+            amount, cash = fn()
+            if amount < MIN_JP[game]:
+                raise ValueError(f"implausible amount {amount}")
+            jps[game] = {"amount": amount, "cash": cash, "for": next_draw(game),
+                         "asof": dt.date.today().isoformat(), "src": src}
+            print(f"{game} jackpot: {amount:,.0f} (cash {cash})")
+        except Exception as e:
+            print(f"{game} jackpot: kept previous value ({e})")
+
+
 def main():
     data = json.loads(OUT.read_text()) if OUT.exists() else {"draws": {}}
     cutoff = (dt.date.today() - dt.timedelta(days=KEEP_DAYS)).isoformat()
@@ -54,6 +121,7 @@ def main():
         rows = sorted((r for d, r in by_date.items() if d >= cutoff), reverse=True)
         data["draws"][game] = rows
         print(f"{game}: {len(rows)} draws, latest {rows[0].split()[0] if rows else 'none'}")
+    update_jackpots(data)
     data["updated"] = dt.date.today().isoformat()
     OUT.write_text(json.dumps(data, indent=1) + "\n")
 

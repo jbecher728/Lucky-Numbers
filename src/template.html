@@ -40,6 +40,7 @@ header{background:var(--g);color:var(--gi);transition:background .3s}
 .gcard .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
 .gcard strong{font-size:18px}.gcard .balls{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}
 .gcard .nx{font-size:14px;color:var(--mute)}.gcard .nx b{color:var(--ink)}
+.jp{font-size:26px;font-weight:800;line-height:1.1;margin-top:6px}.jp small{font-size:13px;font-weight:400;color:var(--mute)}
 .dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--g);margin-right:6px}
 </style>
 <header class="band"><div class="wrap">
@@ -60,6 +61,10 @@ header{background:var(--g);color:var(--gi);transition:background .3s}
 .slip li{display:flex;align-items:center;gap:7px;padding:8px 0;border-bottom:1px dashed var(--line);counter-increment:l;break-inside:avoid}
 .slip li::before{content:counter(l);width:24px;font-size:13px;color:var(--mute);text-align:right;flex:none}
 .plus{color:var(--mute);font-weight:600}
+.slip li{flex-wrap:wrap}.tag{font-size:13px;color:var(--mute);margin-left:auto;padding-left:6px;white-space:nowrap}
+.how{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}.how summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;font-size:18px}
+.how ol{padding-left:22px;margin:6px 0}.how li{margin:7px 0}.chip{display:inline-block;min-width:26px;text-align:center;border-radius:999px;padding:0 6px;font-weight:700;font-size:13px;margin:1px;font-variant-numeric:tabular-nums}
+.ch-h{background:var(--g);color:var(--gi)}.ch-m{background:color-mix(in srgb,var(--g) 35%,transparent)}.ch-c{border:1px solid var(--line)}
 .ctl label{display:block;font-weight:600;margin:14px 0 4px}
 .ctl select{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px}
 .rng{display:grid;grid-template-columns:8em minmax(0,1fr) 3em;align-items:center;gap:10px;margin:6px 0}
@@ -71,13 +76,14 @@ header{background:var(--g);color:var(--gi);transition:background .3s}
 <section class="band"><div class="wrap main">
   <div class="card">
     <div class="nextd">
-      <div><div class="sm mute" id="nxLbl">Next drawing</div><div class="when" id="nxWhen">…</div></div>
+      <div><div class="sm mute" id="nxLbl">Next drawing</div><div class="when" id="nxWhen">…</div><div class="sm" id="nxJp"></div></div>
       <div><div class="sm mute" style="margin-bottom:4px">How many lines</div><div class="seg" id="cnt" role="group" aria-label="How many lines"></div></div>
     </div>
     <p class="sm mute" id="lean" style="margin:0 0 4px"></p>
     <ol class="slip" id="slip"></ol>
     <div class="btns"><button class="pri" id="shuffle">New set</button><button id="copy">Copy lines</button><button id="reset">Original set</button></div>
     <p class="sm mute" id="copied" aria-live="polite"></p>
+    <details class="how" id="how" open><summary>How these lines were chosen</summary><div id="howBody"></div></details>
   </div>
   <div class="card ctl">
     <h2>How to pick</h2>
@@ -165,12 +171,12 @@ table{width:100%;border-collapse:collapse;margin-top:10px}td,th{padding:7px 4px;
     <div class="btns"><button class="pri" id="addBtn">Add results</button><button id="clrBtn">Remove added results</button></div>
     <p class="sm" id="addMsg" aria-live="polite"></p>
   </details>
-  <p class="sm mute" style="margin-top:16px">Source: New York State Open Data (data.ny.gov), the official lottery results feed. Drawing days follow each game's regular schedule. Holidays or schedule changes may not be shown. Play only what you can afford to lose. In New York, call 1-877-8-HOPENY, or text HOPENY (467369), for free, confidential help.</p>
+  <p class="sm mute" style="margin-top:16px">Results: New York State Open Data (data.ny.gov), the official lottery results feed. Jackpots: Powerball and Mega Millions official sites and LotteryUSA, refreshed daily. They're estimates, so check before you buy. Drawing days follow each game's regular schedule. Holidays or schedule changes may not be shown. Play only what you can afford to lose. In New York, call 1-877-8-HOPENY, or text HOPENY (467369), for free, confidential help.</p>
 </div></section>
 
 <script>
 {
-const RAW=__DATA__, UPDATED="__UPDATED__";
+const RAW=__DATA__, UPDATED="__UPDATED__", JP=__JACKPOTS__;
 const G={
  pb:{name:"Powerball",hash:"powerball",k:5,n:69,sp:26,spName:"Powerball",price:2,unit:"$2 per line",days:[1,3,6],t:22*60+59},
  mm:{name:"Mega Millions",hash:"mega-millions",k:5,n:70,sp:24,spName:"Mega Ball",price:5,unit:"$5 per line (multiplier built in)",days:[2,5],t:23*60},
@@ -221,7 +227,7 @@ function build(g){
   case"wheel":return samp(P,k);
   case"unpop":return[...samp(lowP,1),...samp(highP,k-1)];
   default:return samp(ranked,k)}};
- const past=new Set(rows.map(r=>r.m.join())),seen=new Set(),used=new Array(n+1).fill(0),cov=new Set(),out=[];
+ const meta=[];const past=new Set(rows.map(r=>r.m.join())),seen=new Set(),used=new Array(n+1).fill(0),cov=new Set(),out=[];
  const tries=N>20?500:N>10?900:1500,wheel=M==="wheel",rand=M==="random";
  for(let t=0;t<N;t++){let best=null;
   for(let pass=0;pass<3&&!best;pass++)for(let i=0;i<tries;i++){
@@ -235,21 +241,48 @@ function build(g){
    if(wheel){let np=0;for(let a=0;a<k;a++)for(let b=a+1;b<k;b++)if(!cov.has(x[a]*100+x[b]))np++;s=np+.05*s}
    else if(S.spread){s-=.15*x.reduce((a,v)=>a+used[v],0)*(10/Math.max(10,N));for(const o of out.slice(-30)){const sh=x.filter(v=>o.includes(v)).length;s-=.5*sh*(sh-1)/2}}
    s+=R()*1e-6;if(!best||s>best.s)best={x,s}}
-  if(!best)break;out.push(best.x);seen.add(best.x.join());best.x.forEach(v=>used[v]++);for(let a=0;a<k;a++)for(let b=a+1;b<k;b++)cov.add(best.x[a]*100+best.x[b])}
+  if(!best)break;meta.push(M==="pairs"?(st.pairs[t%Math.max(1,Math.min(st.pairs.length,N))]||[]).filter(v=>best.x.includes(v)):null);out.push(best.x);seen.add(best.x.join());best.x.forEach(v=>used[v]++);for(let a=0;a<k;a++)for(let b=a+1;b<k;b++)cov.add(best.x[a]*100+best.x[b])}
  let sps=[];if(c.sp){const ss=scores(rows,c.sp,true);let r2=[...Array(c.sp).keys()].map(i=>i+1).sort((a,b)=>ss[b]-ss[a]||a-b);if(rand)r2=samp(r2,c.sp);
   for(let i=0;i<out.length;i+=c.sp){const chunk=r2.slice(0,Math.min(c.sp,out.length-i));for(let j=chunk.length-1;j>0;j--){const q=Math.floor(R()*(j+1));[chunk[j],chunk[q]]=[chunk[q],chunk[j]]}sps.push(...chunk)}}
- return{lines:out,sps,rows,st,sd,P:P.length}}
+ return{lines:out,sps,rows,st,sd,P:P.length,Pl:P,hot,mod,cold,meta,cov:cov.size,sc,r2:c.sp?[...Array(c.sp).keys()].map(i=>i+1).sort((a,b)=>scores(rows,c.sp,true)[b]-scores(rows,c.sp,true)[a]||a-b):[]}}
 const ballH=(v,cls,hit)=>`<span class="ball${cls}${hit?" hit":""}">${pad(v)}</span>`;
+
+const money=v=>v>=1e9?"$"+(v/1e9).toFixed(2).replace(/\.?0+$/,"")+" billion":v>=1e6?"$"+(v/1e6).toFixed(1).replace(/\.0$/,"")+" million":"$"+Math.round(v).toLocaleString();
+function jackpot(g){const j=JP[g],sd=sched(g);if(!j||!j.amount)return null;return{amt:money(j.amount),cash:j.cash?money(j.cash):"",fresh:j.for>=sd.next,for:j.for}}
 function renderGames(){$("games").innerHTML=Object.keys(G).map(g=>{const c=G[g],r=draws(g)[0],sd=sched(g);const behind=r.d<sd.prev;
  return`<a class="gcard" data-c="${g}" href="#${c.hash}"${g===S.g?' aria-current="page"':""}><div class="top"><strong><span class="dot"></span>${c.name}</strong><span class="sm mute">${pretty(r.d)}</span></div>
  <div class="balls">${r.m.map(v=>ballH(v," s")).join("")}${c.sp?ballH(r.s," s sp"):""}</div>
- <div class="nx">Next draw: <b>${pretty(sd.next,{weekday:"long"})}</b> · ${sd.rel}${behind?`<br><span>Results for ${pretty(sd.prev)} aren't loaded yet</span>`:""}</div></a>`}).join("")}
+ ${(j=>j?`<div class="jp">${j.amt} <small>${j.fresh?"jackpot"+(j.cash?" · "+j.cash+" cash":""):"jackpot for "+pretty(j.for)+", may have changed"}</small></div>`:"")(jackpot(g))}<div class="nx">Next draw: <b>${pretty(sd.next,{weekday:"long"})}</b> · ${sd.rel}${behind?`<br><span>Results for ${pretty(sd.prev)} aren't loaded yet</span>`:""}</div></a>`}).join("")}
 function renderSlip(){const c=G[S.g],hits=parseWin(),N=S.count[S.g];
- $("nxLbl").textContent=`${c.name} · next drawing ${cur.sd.rel}`;$("nxWhen").textContent=pretty(cur.sd.next,{weekday:"long",month:"long"});
+ $("nxLbl").textContent=`${c.name} · next drawing ${cur.sd.rel}`;$("nxWhen").textContent=pretty(cur.sd.next,{weekday:"long",month:"long"});const j=jackpot(S.g);$("nxJp").textContent=j?(j.fresh?`Jackpot: ${j.amt}${j.cash?" (cash value "+j.cash+")":""}`:`Last known jackpot: ${j.amt} (for ${pretty(j.for)}). The new amount isn't loaded yet.`):"";
  $("cnt").innerHTML=COUNTS.map(v=>`<button data-n="${v}" aria-pressed="${v===N}">${v}</button>`).join("");
  $("slip").classList.toggle("many",cur.lines.length>10);
- $("slip").innerHTML=cur.lines.map((l,i)=>`<li>${l.map(v=>ballH(v,"",hits&&hits.m.includes(v))).join("")}${c.sp?`<span class="plus">+</span>${ballH(cur.sps[i]," sp",hits&&hits.s===cur.sps[i])}`:""}</li>`).join("");
+ $("slip").innerHTML=cur.lines.map((l,i)=>`<li>${l.map(v=>ballH(v,"",hits&&hits.m.includes(v))).join("")}${c.sp?`<span class="plus">+</span>${ballH(cur.sps[i]," sp",hits&&hits.s===cur.sps[i])}`:""}<span class="tag">${lineTag(l,i)}</span></li>`).join("");
  const nd=new Set(cur.lines.flat()).size;$("lean").textContent=`${cur.lines.length} line${cur.lines.length===1?"":"s"} · ${nd} different numbers`+(nudge?` · set ${nudge+1}`:"")+(cur.lines.length<N?" · fewer lines fit these filters":"")}
+
+function lineTag(l,i){const H=new Set(cur.hot),Md=new Set(cur.mod);const h=l.filter(v=>H.has(v)).length,m=l.filter(v=>Md.has(v)).length,o=l.filter(v=>v%2).length;
+ let t=`${h} hot · ${m} mid · ${l.length-h-m} cold · total ${l.reduce((a,b)=>a+b,0)} · ${o} odd`;if(S.method==="pairs"&&cur.meta[i]&&cur.meta[i].length===2)t=`pair ${cur.meta[i].join("–")} · `+t;return t}
+const chips=(arr,cls)=>arr.map(v=>`<span class="chip ${cls}">${v}</span>`).join("");
+function weightText(){const L=["last 30 days","last 60 days","last 90 days","how long since each number last came up"];const w=S.w.map((v,i)=>[v,L[i]]).filter(x=>x[0]>0);
+ return w.length?w.map(([v,l])=>`${l} (${v}%)`).join(", "):"nothing (all weights are 0, so every number scores the same)"}
+function renderHow(){const c=G[S.g],st=cur.st,M=S.method,k=c.k,n=c.n,N=cur.lines.length,past=cur.rows.length;
+ const mixTxt=k===6?"3 hot, 2 mid and 1 cold":"3 hot, 1 mid and 1 cold";
+ const score=`<li><b>Score every number.</b> Each number from 1 to ${n} got a score from how often it was drawn in the ${weightText()}. They were then split into thirds. Hot (top ${cur.hot.length}): ${chips(cur.hot.slice(0,12),"ch-h")}${cur.hot.length>12?" …":""} Mid: ${chips(cur.mod.slice(0,8),"ch-m")} … Cold: ${chips(cur.cold.slice(-8),"ch-c")} …</li>`;
+ const filt=`<li><b>Apply the filters.</b> ${[S.bday?"At least 3 numbers above 31":"",S.odd?"a mix of odd and even":"","no three numbers in a row","no line that has already won a past drawing"].filter(Boolean).join(", ")}.</li>`;
+ const pickBest=`<li><b>Pick the best line.</b> For each line, up to 1,500 candidates were made. The app kept the one with the highest total score${S.spread?" that shares the fewest numbers with lines already chosen":""}. The set is the same every time you open it until the drawing. <i>New set</i> makes another one.</li>`;
+ const sp=c.sp?`<li><b>Pick the ${c.spName}.</b> The ${c.spName}s were scored the same way. Your lines get the top ones, one per line, with no repeats until all ${c.sp} are used${M==="random"?" (shuffled at random for this method)":""}. Top ${c.spName}s: ${chips(cur.r2.slice(0,6),"ch-h")}</li>`:"";
+ const steps={
+ smart:[score,`<li><b>Build each line from ${mixTxt} numbers.</b> This leans on the most common numbers but still mixes in the others.</li>`,
+  `<li><b>Match past winning patterns.</b> Using all ${past} loaded drawings, a line is kept only if its numbers add up to between ${st.lo} and ${st.hi} (half of all past winning lines did), it has ${st.odd-1}–${st.odd+1} odd numbers (past winners most often had ${st.odd}), and it has ${st.high-1}–${st.high+1} numbers in the upper half (past winners most often had ${st.high}).</li>`,filt,pickBest,sp],
+ hot:[score,`<li><b>Build each line from ${mixTxt} numbers.</b></li>`,filt,pickBest,sp],
+ pairs:[score,`<li><b>Find the common pairs.</b> These pairs came up together most often in the last 90 days: ${st.pairs.slice(0,6).map(p=>`<span class="chip ch-h">${p.join("–")}</span>`).join(" ")}</li>`,
+  `<li><b>Build around a pair.</b> Line 1 starts with the top pair, line 2 with the second, and so on. The other ${k-2} numbers come from the top 60% of the scores.</li>`,filt,pickBest,sp],
+ wheel:[score,`<li><b>Pick your pool.</b> Your top ${cur.P} numbers make the pool. It grows when you ask for more lines: ${chips(cur.Pl,"ch-h")}</li>`,
+  `<li><b>Wheel them.</b> Each line takes ${k} numbers from the pool. Each new line covers as many not-yet-used pairs of pool numbers as it can. Your ${N} line${N===1?"":"s"} cover ${cur.cov} of the pool's ${C(cur.P,2)} possible pairs. If 3 or 4 winning numbers are in the pool, they're likely to show up together on at least one line.</li>`,filt,sp],
+ unpop:[score,`<li><b>Lean on numbers few people pick.</b> Many players choose birthdays (1–31), so each line has just 1 number from 1–31 and ${k-1} from 32–${n}, all ranked by score.</li>`,
+  `<li><b>Avoid human patterns.</b> No two numbers end in the same digit, and at most one is a multiple of 5.</li>`,filt,pickBest,sp],
+ random:[`<li><b>Draw at random.</b> Each candidate line is ${k} random numbers from 1 to ${n}. No history is used.</li>`,filt,`<li><b>Spread them out.</b> The app kept the random candidate that shares the fewest numbers with lines already chosen.</li>`,sp]};
+ $("howBody").innerHTML=`<p class="sm mute" style="margin:0">Method: <b>${$("method").selectedOptions[0].textContent}</b>. The tag on each line shows how many hot, mid and cold numbers it has, its total, and how many odd numbers it has.</p><ol>${steps[M].join("")}</ol><p class="sm mute">The truth: every line has the same chance of winning the jackpot. These steps change which numbers you play, not your odds.</p>`}
 function renderDesc(){const st=cur.st,c=G[S.g];const D={
  smart:`The most common numbers from your look-back window, kept to the patterns most past draws had: totals between ${st.lo} and ${st.hi}, about ${st.odd} odd numbers, and ${st.high} in the upper half. Lines are spread out so they share few numbers.`,
  hot:"Only the most common numbers from your look-back window, with no pattern rules.",
@@ -288,7 +321,7 @@ const COMMON=["Play more lines in the same drawing. It's the only thing that cha
 function renderSliders(){const L=["Last 30 days","Last 60 days","Last 90 days","Overdue"];$("sliders").innerHTML=L.map((l,i)=>`<div class="rng"><label for="w${i}" style="margin:0;font-weight:400">${l}</label><input type="range" id="w${i}" min="0" max="100" step="5" value="${S.w[i]}"><output id="o${i}">${S.w[i]}%</output></div>`).join("");
  L.forEach((_,i)=>$("w"+i).addEventListener("input",e=>{S.w[i]=+e.target.value;$("o"+i).textContent=S.w[i]+"%";S.preset="custom";$("preset").value="custom";refresh()}))}
 function all(){document.body.dataset.g=S.g;$("lines").value=S.count[S.g];$("tips").innerHTML=[...TIPS[S.g],...COMMON].map(t=>`<li style="margin:6px 0">${t}</li>`).join("");refresh()}
-function refresh(){ls.set("ln-settings",S);cur=build(S.g);renderGames();renderSlip();renderDesc();renderHeat();renderOdds();renderCheck();renderData()}
+function refresh(){ls.set("ln-settings",S);cur=build(S.g);renderGames();renderSlip();renderDesc();renderHow();renderHeat();renderOdds();renderCheck();renderData()}
 const API={pb:"d6yy-54nr",mm:"5xaw-6ayf",lotto:"6nbc-h7bj"};
 async function live(){for(const g of Object.keys(G)){try{const c=G[g];const r=await fetch(`https://data.ny.gov/resource/${API[g]}.json?$order=draw_date%20DESC&$limit=200`);if(!r.ok)continue;const js=await r.json();
  const rows=js.map(o=>{const v=String(o.winning_numbers||"").match(/\d+/g)||[];if(c.sp&&v.length===c.k){const f=Object.keys(o).find(x=>/mega|ball/i.test(x));if(f)v.push(o[f])}return(o.draw_date||"").slice(0,10)+" "+v.slice(0,c.k+(c.sp?1:0)).map(Number).join(" ")}).filter(s=>s.split(" ").length===c.k+(c.sp?2:1));

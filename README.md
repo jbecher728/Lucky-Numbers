@@ -6,7 +6,8 @@ Zero guarantee, but hey, ya never know!
 
 ## Features
 
-- **Latest results and next draw:** each game shows its most recent winning numbers, the draw date, and the day and date of the next drawing.
+- **Latest results, jackpot and next draw:** each game shows its most recent winning numbers, the draw date, the current estimated jackpot (and cash value), and the day and date of the next drawing.
+- **How these lines were chosen:** a step-by-step explanation of the method, using the real numbers behind your lines. Each line also has a tag showing its hot, mid and cold numbers, its total, and its odd count.
 - **1, 2, 5, 10, 20 or 50 lines per game.** The set stays the same until the next drawing. Press **New set** to get another one.
 - **Six methods:** Smart mix (most common recent numbers, kept to the totals and odd/even patterns most past draws had), most common numbers only, common pairs, a wheel of your top numbers, unpopular numbers, or random.
 - **Look-back windows:** the last 30, 60 or 90 days, blended or on their own, or overdue numbers. Sliders let you set your own mix.
@@ -19,7 +20,7 @@ Zero guarantee, but hey, ya never know!
 
 ## Data
 
-Draw results come from New York State Open Data ([data.ny.gov](https://data.ny.gov)), the official lottery results feed:
+Jackpots come from powerball.com, megamillions.com and LotteryUSA (for NY Lotto). If a source can't be read, the last value is kept. Draw results come from New York State Open Data ([data.ny.gov](https://data.ny.gov)), the official lottery results feed:
 
 | Game | Dataset |
 |---|---|
@@ -30,7 +31,7 @@ Draw results come from New York State Open Data ([data.ny.gov](https://data.ny.g
 - `data/draws.json` holds about a year of draws.
 - `index.html` is built with that data inside it, so the app works anywhere, even offline.
 - When the page is hosted where it can reach data.ny.gov (for example, GitHub Pages), it also loads the newest draws live.
-- The **Update draw data** GitHub Action runs every morning. It fetches new draws, rebuilds `index.html` and commits the changes. You can also run it by hand from the Actions tab.
+- The **Update draw data** GitHub Action runs every morning. It fetches new draws and jackpots, rebuilds `index.html` and commits the changes. You can also run it by hand from the Actions tab.
 
 ## Run it
 
