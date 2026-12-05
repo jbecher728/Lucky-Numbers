@@ -1,22 +1,36 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
-    <radialGradient id="ball" cx="36%" cy="30%" r="75%">
-      <stop offset="0" stop-color="#ff5a6e"/>
-      <stop offset=".45" stop-color="#d4112f"/>
-      <stop offset="1" stop-color="#7a0617"/>
+    <!-- one light source (upper left) shades everything, so the white face and
+         the letters read as printed on the ball rather than stuck on top -->
+    <radialGradient id="shade" cx="38%" cy="32%" r="78%">
+      <stop offset="0" stop-color="#fff" stop-opacity=".22"/>
+      <stop offset=".35" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".7" stop-color="#000" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".62"/>
     </radialGradient>
-    <radialGradient id="face" cx="42%" cy="36%" r="70%">
-      <stop offset="0" stop-color="#ffffff"/>
-      <stop offset=".75" stop-color="#f3f3f5"/>
-      <stop offset="1" stop-color="#d9dbe0"/>
+    <radialGradient id="rim" cx="62%" cy="70%" r="55%">
+      <stop offset=".75" stop-color="#ff8a96" stop-opacity="0"/>
+      <stop offset="1" stop-color="#ff8a96" stop-opacity=".35"/>
     </radialGradient>
-    <radialGradient id="shine" cx="50%" cy="50%" r="50%">
-      <stop offset="0" stop-color="#fff" stop-opacity=".85"/>
+    <radialGradient id="spec" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#fff" stop-opacity=".95"/>
+      <stop offset=".4" stop-color="#fff" stop-opacity=".45"/>
       <stop offset="1" stop-color="#fff" stop-opacity="0"/>
     </radialGradient>
+    <clipPath id="ballClip"><circle cx="256" cy="256" r="248"/></clipPath>
   </defs>
-  <circle cx="256" cy="256" r="248" fill="url(#ball)"/>
-  <circle cx="256" cy="262" r="138" fill="url(#face)"/>
-  <text x="256" y="312" text-anchor="middle" font-family="Archivo, 'Arial Black', 'DejaVu Sans', Arial, sans-serif" font-weight="900" font-size="150" letter-spacing="-6" fill="#15171c">LN</text>
-  <ellipse cx="168" cy="118" rx="78" ry="44" transform="rotate(-28 168 118)" fill="url(#shine)"/>
+  <g clip-path="url(#ballClip)">
+    <!-- flat base colours, like printed ink on plastic -->
+    <circle cx="256" cy="256" r="248" fill="#d50f2e"/>
+    <!-- face turned slightly toward the viewer's upper left, foreshortened by the curve -->
+    <g transform="translate(236 236) rotate(-14) scale(.9 .96)">
+      <circle r="140" fill="#f7f7f5"/>
+      <text y="52" text-anchor="middle" font-family="'Arial Black','DejaVu Sans',Arial,sans-serif" font-weight="900" font-size="148" letter-spacing="-4" fill="#17181c" fill-opacity=".92">LN</text>
+    </g>
+    <!-- lighting over everything, including the face and letters -->
+    <circle cx="256" cy="256" r="248" fill="url(#shade)"/>
+    <circle cx="256" cy="256" r="248" fill="url(#rim)"/>
+    <ellipse cx="160" cy="128" rx="92" ry="52" transform="rotate(-32 160 128)" fill="url(#spec)"/>
+    <ellipse cx="128" cy="168" rx="14" ry="9" transform="rotate(-32 128 168)" fill="#fff" fill-opacity=".5"/>
+  </g>
 </svg>
