@@ -28,7 +28,7 @@ Draw results come from New York State Open Data ([data.ny.gov](https://data.ny.g
 - `data/draws.json` holds about a year of draws.
 - `index.html` is built with that data inside it, so the app works anywhere, even offline.
 - When the page is hosted where it can reach data.ny.gov (for example, GitHub Pages), it also loads the newest draws live.
-- The **Update draw data** GitHub Action runs every Monday. It fetches new draws, rebuilds `index.html` and commits the changes. You can also run it by hand from the Actions tab.
+- The **Update draw data** GitHub Action runs every morning. It fetches new draws, rebuilds `index.html` and commits the changes. You can also run it by hand from the Actions tab.
 
 ## Run it
 

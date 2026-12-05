@@ -2,7 +2,7 @@ name: Update draw data
 
 on:
   schedule:
-    - cron: "17 11 * * 1"   # Mondays ~6-7 a.m. New York time
+    - cron: "17 11 * * *"   # daily ~6-7 a.m. New York time, after the night draws
   workflow_dispatch:
 
 permissions:
