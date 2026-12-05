@@ -1,5 +1,7 @@
 # Lucky Numbers
 
+**Live app: https://jbecher728.github.io/Lucky-Numbers/** (the capital letters matter)
+
 A one-page web app that generates 10 lines a week for **Powerball**, **Mega Millions** and **NY Lotto**, weighted toward the numbers that came up most in the last 30, 60 and 90 days of winning results.
 
 Zero guarantee, but hey, ya never know!
