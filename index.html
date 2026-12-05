@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weekly Lottery Picks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: plain, useful, a little bit of game-night fun; honest about odds.
+   IDEA: a lottery play slip — rows of numbered balls you can actually play.
+   PICTURE: the ten generated lines drawn as glossy balls on a slip.
+   COLOUR and TYPE: white slip, each game's own ball colour as accent; Archivo.
+   LAYOUT: game tabs, slip left + controls right, then heat grid, odds, checker, data. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#101216);--card:light-dark(#fff,#191c22);--ink:light-dark(#14161b,#eef0f4);--mute:light-dark(#5d6370,#9aa1ad);--line:light-dark(#e2e4e9,#2a2e37);--g:#c8102e;--gi:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body[data-g=mm]{--g:#e3a400;--gi:#1a1400}body[data-g=lotto]{--g:#0b5cad;--gi:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.05;text-wrap:balance;margin:0 0 8px}h1{font-size:clamp(30px,5vw,46px);font-weight:800}h2{font-size:26px;font-weight:800}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.mute{color:var(--mute)}small,.sm{font-size:13px}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--card);padding:0 18px;cursor:pointer}
+button.pri{background:var(--g);color:var(--gi);border-color:var(--g);font-weight:600}
+:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.4vw,26px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head>
+<body data-g="pb">
+
+<style>
+header{background:var(--g);color:var(--gi);transition:background .3s}
+header p{max-width:62ch;margin:6px 0 18px;opacity:.9}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tabs a{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 18px 0 8px;border-radius:999px;background:rgba(255,255,255,.16);color:inherit;text-decoration:none;font-weight:600}
+.tabs a[aria-current]{background:var(--card);color:var(--ink)}
+.tabs i{width:28px;height:28px;border-radius:50%;display:inline-block}
+</style>
+<header class="band"><div class="wrap">
+  <h1 id="title">This week's 10 Powerball lines</h1>
+  <p id="sub">Built from the most common winning numbers of the last 30, 60 and 90 days. Every line has the same odds. The settings change which numbers you play, not your chances.</p>
+  <nav class="tabs" aria-label="Game">
+    <a href="#powerball" data-k="pb"><i style="background:#c8102e;box-shadow:inset 0 0 0 3px #fff"></i>Powerball</a>
+    <a href="#mega-millions" data-k="mm"><i style="background:#e3a400;box-shadow:inset 0 0 0 3px #fff"></i>Mega Millions</a>
+    <a href="#ny-lotto" data-k="lotto"><i style="background:#0b5cad;box-shadow:inset 0 0 0 3px #fff"></i>NY Lotto</a>
+  </nav>
+</div></header>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
+.slip{list-style:none;margin:0;padding:0;counter-reset:l}
+.slip li{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px dashed var(--line);counter-increment:l;flex-wrap:wrap}
+.slip li::before{content:counter(l);width:26px;font-size:13px;color:var(--mute);text-align:right;margin-right:4px}
+.ball{width:clamp(34px,6.4vw,44px);aspect-ratio:1;border-radius:50%;display:inline-grid;place-items:center;font-weight:800;font-size:clamp(14px,2.4vw,17px);font-variant-numeric:tabular-nums;
+ background:radial-gradient(circle at 32% 28%,#fff 0 18%,light-dark(#f1f2f5,#d9dce2) 46%,light-dark(#c9cdd5,#9ea4ae) 100%);color:#15171c;box-shadow:0 2px 3px rgba(0,0,0,.18)}
+.ball.sp{background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.75) 0 14%,var(--g) 52%,color-mix(in srgb,var(--g) 70%,#000) 100%);color:var(--gi)}
+.ball.hit{outline:3px solid #19a35b;outline-offset:2px}
+.plus{color:var(--mute);font-weight:600}
+.slipbar{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-bottom:6px}
+.ctl label{display:block;font-weight:600;margin:14px 0 4px}
+.ctl select{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px}
+.rng{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;align-items:center;gap:10px;margin:6px 0}
+.rng input{accent-color:var(--g);width:100%;height:32px}.rng output{text-align:right;font-variant-numeric:tabular-nums}
+.chk{display:flex;gap:10px;align-items:center;min-height:40px}.chk input{width:22px;height:22px;accent-color:var(--g)}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+</style>
+<section class="band"><div class="wrap main">
+  <div class="card">
+    <div class="slipbar"><strong id="weekLbl">Week of …</strong><span class="sm mute" id="lean"></span></div>
+    <ol class="slip" id="slip"></ol>
+    <div class="btns"><button class="pri" id="shuffle">New set</button><button id="copy">Copy lines</button><button id="reset">Back to this week's set</button></div>
+    <p class="sm mute" id="copied" aria-live="polite"></p>
+  </div>
+  <div class="card ctl">
+    <h2>Weighting</h2>
+    <label for="preset">Preset</label>
+    <select id="preset">
+      <option value="blend">30 / 60 / 90-day blend</option>
+      <option value="d30">Last 30 days only</option>
+      <option value="d60">Last 60 days only</option>
+      <option value="d90">Last 90 days only</option>
+      <option value="cold">Overdue / cold numbers</option>
+      <option value="random">Pure random (spread only)</option>
+      <option value="custom">Custom</option>
+    </select>
+    <div id="sliders"></div>
+    <label for="mix">Ticket mix</label>
+    <select id="mix">
+      <option value="hot">Hot-heavy (mostly top-scored numbers)</option>
+      <option value="bal">Balanced (hot + moderate + cold)</option>
+      <option value="any">Any number</option>
+    </select>
+    <label>Filters</label>
+    <div class="chk"><input type="checkbox" id="fBday" checked><label for="fBday" style="margin:0;font-weight:400">Skip the birthday range: at least 3 numbers above 31</label></div>
+    <div class="chk"><input type="checkbox" id="fOdd" checked><label for="fOdd" style="margin:0;font-weight:400">Mix odd and even numbers</label></div>
+    <div class="chk"><input type="checkbox" id="fSpread" checked><label for="fSpread" style="margin:0;font-weight:400">Spread numbers across lines</label></div>
+    <p class="sm mute">Skipping popular numbers can't raise your odds. If you win, it makes a shared jackpot less likely.</p>
+  </div>
+</div></section>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:8px;margin-top:14px}
+.cell{border-radius:12px;padding:6px 0 4px;text-align:center;border:1px solid var(--line);position:relative}
+.cell b{display:block;font-size:16px}.cell span{font-size:13px;color:var(--mute)}
+.cell.pick{box-shadow:inset 0 0 0 2px var(--ink)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;flex-wrap:wrap}
+.seg button{border:0;border-radius:0;min-width:64px}.seg button[aria-pressed=true]{background:var(--g);color:var(--gi)}
+.hd{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:end}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap card">
+  <div class="hd"><div><h2>How often each number came up</h2><p class="mute sm" id="heatNote" style="margin:0"></p></div>
+  <div class="seg" id="win" role="group" aria-label="Window"><button data-d="30">30 days</button><button data-d="60">60 days</button><button data-d="90" aria-pressed="true">90 days</button></div></div>
+  <div class="grid" id="heat"></div>
+  <h3 id="spTitle" style="margin:22px 0 0">Powerball</h3>
+  <div class="grid" id="heatSp"></div>
+  <p class="sm mute">Darker squares came up more often in that window. Outlined squares are in your lines this week.</p>
+</div></section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.big{font-size:clamp(34px,6vw,52px);font-weight:800;line-height:1}
+.num{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px}
+table{width:100%;border-collapse:collapse;margin-top:10px}td,th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left}td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.stat{display:flex;gap:28px;flex-wrap:wrap;margin:14px 0}.stat div span{display:block;font-size:13px;color:var(--mute)}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap two">
+  <div class="card">
+    <h2>Odds and cost</h2>
+    <label for="lines" style="font-weight:600">Lines per drawing</label>
+    <input class="num" id="lines" type="number" min="1" max="100000" value="10" inputmode="numeric">
+    <div class="stat">
+      <div><span>Cost per drawing</span><b class="big" id="oCost">$20</b></div>
+      <div><span>Chance of any prize</span><b class="big" id="oAny">–</b></div>
+    </div>
+    <p id="oJack" class="mute"></p>
+    <table><thead><tr><th>Match</th><th class="r">Odds per line</th></tr></thead><tbody id="tiers"></tbody></table>
+    <p class="sm mute">Odds are calculated from each game's number ranges. Ten lines in one drawing give you 10 times one line's chance. The numbers you choose don't change it.</p>
+  </div>
+  <div class="card">
+    <h2>Check your lines</h2>
+    <p class="mute sm" id="chkHelp">Type the winning numbers, then the special ball, separated by spaces.</p>
+    <input class="num" id="win1" placeholder="e.g. 05 18 26 47 59 01" inputmode="numeric" autocomplete="off">
+    <div id="chkOut" style="margin-top:12px" aria-live="polite"></div>
+    <h2 style="margin-top:26px">Ways to improve your chances</h2>
+    <ul id="tips" style="padding-left:20px;margin:0"></ul>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap card">
+  <h2>Draw data</h2>
+  <p id="dataNote" class="mute"></p>
+  <p id="chi"></p>
+  <details><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600">Add newer results</summary>
+    <p class="sm mute">One drawing per line: date, then numbers, then the special ball (not for NY Lotto). Example: <code>2026-12-01 05 18 26 47 59 01</code>. New results are saved only in this browser.</p>
+    <textarea id="paste" rows="5" style="width:100%;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:10px"></textarea>
+    <div class="btns"><button class="pri" id="addBtn">Add results</button><button id="clrBtn">Remove added results</button></div>
+    <p class="sm" id="addMsg" aria-live="polite"></p>
+  </details>
+  <p class="sm mute" style="margin-top:16px">Source: New York State Open Data (data.ny.gov), the official lottery results feed. Play only what you can afford to lose. In New York, call 1-877-8-HOPENY, or text HOPENY (467369), for free, confidential help.</p>
+</div></section>
+
+<script>
+{
+const RAW={"pb": "2026-10-07 11 13 14 21 65 19;2026-10-05 16 23 32 36 54 9;2026-10-03 4 42 44 55 59 14;2026-09-30 4 6 23 33 44 13;2026-09-28 17 21 29 42 49 7;2026-09-26 14 40 52 55 57 24;2026-09-23 5 15 26 29 30 14;2026-09-21 2 7 9 17 58 20;2026-09-19 18 30 41 45 68 10;2026-09-16 2 21 24 25 64 7;2026-09-14 19 20 57 61 67 22;2026-09-12 14 16 23 58 69 3;2026-09-09 9 40 42 55 65 23;2026-09-07 15 19 28 39 56 3;2026-09-05 15 40 47 53 59 9;2026-09-02 3 10 29 58 64 14;2026-08-31 11 17 25 37 49 10;2026-08-29 18 56 62 65 67 18;2026-08-26 12 32 45 50 58 2;2026-08-24 3 16 33 38 68 2;2026-08-22 13 31 54 57 65 23;2026-08-19 10 21 58 61 64 17;2026-08-17 8 15 25 49 65 22;2026-08-15 5 8 27 29 63 13;2026-08-12 4 26 66 67 69 9;2026-08-10 6 37 54 55 64 10;2026-08-08 5 9 35 54 63 7;2026-08-05 14 20 59 60 61 25;2026-08-03 8 30 41 48 54 4;2026-08-01 6 17 27 48 50 5;2026-07-29 30 36 40 42 57 2;2026-07-27 6 26 46 58 65 25;2026-07-25 3 4 24 36 47 17;2026-07-22 4 5 22 50 58 1;2026-07-20 2 9 44 53 59 8;2026-07-18 9 14 44 50 56 3;2026-07-15 2 7 18 29 38 16;2026-07-13 5 25 36 40 48 3;2026-07-11 8 10 14 45 59 5;2026-07-08 12 29 37 43 55 18;2026-07-06 17 44 63 66 67 4;2026-07-04 17 38 46 50 69 20;2026-07-01 2 6 26 39 68 6;2026-06-29 10 14 41 53 59 3;2026-06-27 3 16 28 30 59 11;2026-06-24 13 14 16 21 38 14;2026-06-22 17 19 21 45 48 13;2026-06-20 16 20 44 48 50 15;2026-06-17 3 26 49 53 61 12;2026-06-15 25 55 57 60 62 23;2026-06-13 3 13 44 50 53 2;2026-06-10 12 31 38 60 66 14;2026-06-08 3 24 34 43 49 20;2026-06-06 16 32 55 59 64 3;2026-06-03 14 16 38 55 64 12;2026-06-01 2 42 47 57 58 14;2026-05-30 1 27 35 44 52 12;2026-05-27 5 14 21 31 51 13;2026-05-25 17 32 48 60 64 10;2026-05-23 4 16 41 48 66 26;2026-05-20 10 28 30 46 57 25;2026-05-18 4 13 34 61 65 12;2026-05-16 8 37 40 44 65 18;2026-05-13 22 31 52 56 67 15;2026-05-11 24 30 37 56 64 7;2026-05-09 15 41 46 47 56 22;2026-05-06 18 27 51 65 68 5;2026-05-04 30 36 42 60 63 13;2026-05-02 25 37 42 52 65 14;2026-04-29 3 19 35 51 67 15;2026-04-27 18 31 33 36 62 3;2026-04-25 4 30 36 52 57 2;2026-04-22 24 29 32 49 63 11;2026-04-20 9 17 36 47 64 26;2026-04-18 24 25 39 46 61 1;2026-04-15 13 21 27 43 45 26;2026-04-13 38 43 59 63 64 15;2026-04-11 6 47 49 53 60 6;2026-04-08 3 16 17 42 52 3;2026-04-06 7 24 37 42 57 5;2026-04-04 3 6 13 41 65 1;2026-04-01 4 10 11 52 64 24;2026-03-30 7 11 31 41 57 20;2026-03-28 11 42 43 59 61 25;2026-03-25 7 21 55 56 64 26;2026-03-23 12 18 47 56 63 1;2026-03-21 12 28 36 41 59 2;2026-03-18 14 18 19 21 69 1;2026-03-16 7 10 20 47 52 20;2026-03-14 9 30 42 50 52 21;2026-03-11 3 6 55 58 63 12;2026-03-09 22 23 28 36 54 13;2026-03-07 17 18 30 50 68 24;2026-03-04 7 14 42 47 56 6;2026-03-02 2 17 18 38 62 20;2026-02-28 6 20 35 54 65 10;2026-02-25 50 52 54 56 64 23;2026-02-23 5 11 23 29 47 6;2026-02-21 27 28 36 48 49 21;2026-02-18 9 33 52 64 66 1;2026-02-16 16 18 19 56 58 6;2026-02-14 23 43 58 60 64 24;2026-02-11 6 20 33 40 48 5;2026-02-09 6 19 22 28 48 24;2026-02-07 25 36 42 51 58 6;2026-02-04 27 29 30 37 58 15;2026-02-02 3 8 31 60 65 4;2026-01-31 2 8 14 40 63 23;2026-01-28 21 35 40 46 68 11;2026-01-26 21 31 51 60 63 18;2026-01-24 2 16 35 61 63 5;2026-01-21 11 26 27 53 55 12;2026-01-19 5 28 34 37 55 17;2026-01-17 5 8 27 49 57 14;2026-01-14 6 24 39 43 51 2;2026-01-12 5 27 45 56 59 4;2026-01-10 5 19 21 28 64 14;2026-01-07 15 28 57 58 63 23;2026-01-05 4 18 24 51 56 14;2026-01-03 18 21 40 53 60 23;2025-12-31 11 18 21 24 38 26;2025-12-29 11 19 34 48 53 21;2025-12-27 5 20 34 39 62 1;2025-12-24 4 25 31 52 59 19;2025-12-22 3 18 36 41 54 7;2025-12-20 4 5 28 52 69 20;2025-12-17 25 33 53 62 66 17;2025-12-15 23 35 59 63 68 2;2025-12-13 1 28 31 57 58 16;2025-12-10 10 16 29 33 69 22;2025-12-08 8 32 52 56 64 23;2025-12-06 13 14 26 28 44 7;2025-12-03 1 14 20 46 51 26;2025-12-01 5 18 26 47 59 1;2025-11-29 19 22 30 32 59 1;2025-11-26 7 8 15 19 28 3;2025-11-24 8 16 26 30 58 14;2025-11-22 28 32 36 51 69 2;2025-11-19 10 31 49 51 68 19;2025-11-17 7 33 50 57 66 23;2025-11-15 6 7 12 47 53 21;2025-11-12 29 39 43 51 65 23;2025-11-10 6 28 44 48 58 23;2025-11-08 3 53 60 62 68 11;2025-11-05 9 17 29 61 66 26;2025-11-03 3 32 40 43 57 18;2025-11-01 2 26 43 44 62 22;2025-10-29 4 24 49 60 65 1;2025-10-27 17 39 43 51 66 20;2025-10-25 2 12 22 39 67 15;2025-10-22 18 37 52 54 60 12;2025-10-20 32 38 66 67 69 19;2025-10-18 3 11 27 40 58 10;2025-10-15 10 13 28 34 47 15;2025-10-13 13 14 32 52 64 12;2025-10-11 13 16 18 20 27 10;2025-10-08 8 10 44 48 54 14", "mm": "2026-09-18 4 9 24 56 68 1;2026-09-15 27 36 43 57 58 16;2026-09-11 3 30 33 53 62 22;2026-09-08 17 30 43 58 66 20;2026-09-04 6 26 34 59 61 24;2026-09-01 1 22 51 61 63 17;2026-08-28 8 17 29 42 55 2;2026-08-25 7 10 47 48 50 14;2026-08-21 1 25 34 48 57 24;2026-08-18 5 19 30 38 59 12;2026-08-14 3 23 27 46 60 11;2026-08-11 1 20 30 46 68 17;2026-08-07 17 20 32 54 57 23;2026-08-04 14 21 51 55 65 21;2026-07-31 4 18 26 43 51 4;2026-07-28 34 48 49 59 70 12;2026-07-24 2 5 42 44 60 1;2026-07-21 25 37 59 68 70 10;2026-07-17 22 34 45 48 55 14;2026-07-14 2 4 10 48 56 22;2026-07-10 2 39 44 46 56 23;2026-07-07 2 31 35 36 63 12;2026-07-03 5 9 29 47 57 16;2026-06-30 26 41 50 53 62 12;2026-06-26 5 13 30 33 52 6;2026-06-23 48 51 60 63 66 20;2026-06-19 13 16 21 26 50 12;2026-06-16 12 20 53 67 70 12;2026-06-12 9 17 24 39 51 3;2026-06-09 9 30 36 38 40 3;2026-06-05 13 30 50 52 66 2;2026-06-02 15 26 43 48 60 12;2026-05-29 19 24 47 59 65 7;2026-05-26 1 5 49 51 59 7;2026-05-22 3 22 34 54 61 8;2026-05-19 10 26 34 56 64 6;2026-05-15 17 23 25 52 61 3;2026-05-12 17 32 35 40 47 17;2026-05-08 37 47 49 51 58 16;2026-05-05 12 22 50 51 55 10;2026-05-01 16 21 27 41 61 24;2026-04-28 14 36 41 47 66 15;2026-04-24 7 16 32 35 40 12;2026-04-21 1 36 43 56 58 7;2026-04-17 38 43 44 49 62 8;2026-04-14 17 21 24 57 69 12;2026-04-10 3 18 36 42 49 6;2026-04-07 5 15 22 33 37 2;2026-04-03 31 45 62 63 68 15;2026-03-31 18 35 45 60 65 17;2026-03-27 13 27 28 41 62 16;2026-03-24 4 13 52 53 69 10;2026-03-20 11 20 51 55 63 4;2026-03-17 4 11 18 38 50 24;2026-03-13 6 19 36 40 55 9;2026-03-10 16 21 30 35 65 7;2026-03-06 8 19 26 38 42 24;2026-03-03 7 21 53 54 62 16;2026-02-27 11 18 39 43 67 23;2026-02-24 12 39 43 49 55 23;2026-02-20 15 40 48 58 63 2;2026-02-17 3 37 44 52 63 14;2026-02-13 34 40 49 59 68 1;2026-02-10 5 25 30 36 68 6;2026-02-06 13 21 25 52 62 19;2026-02-03 5 11 22 25 69 21;2026-01-30 11 34 36 43 63 13;2026-01-27 4 20 38 56 66 5;2026-01-23 30 42 49 53 66 4;2026-01-20 8 47 50 56 70 12;2026-01-16 2 22 33 42 67 1;2026-01-13 16 40 56 64 66 4;2026-01-09 12 30 36 42 47 16;2026-01-06 9 39 47 58 68 24;2026-01-02 6 13 34 43 52 4;2025-12-30 18 43 49 63 69 6;2025-12-26 9 19 31 63 64 7;2025-12-23 15 37 38 41 64 21;2025-12-19 1 11 27 39 59 18;2025-12-16 20 24 46 59 65 7;2025-12-12 10 50 55 58 59 5;2025-12-09 19 32 41 49 66 6;2025-12-05 34 38 42 44 69 8;2025-12-02 17 25 26 53 60 16;2025-11-28 6 7 13 39 48 4;2025-11-25 11 15 31 32 59 18;2025-11-21 3 4 19 31 63 9;2025-11-18 5 10 23 27 30 10;2025-11-14 1 8 11 12 57 7;2025-11-11 10 13 40 42 46 1;2025-11-07 16 21 23 48 70 5;2025-11-04 11 14 17 50 57 6;2025-10-31 2 24 52 66 68 9;2025-10-28 2 19 33 53 61 14;2025-10-24 11 18 31 51 56 24;2025-10-21 2 18 27 34 59 18;2025-10-17 9 21 27 48 56 10;2025-10-14 12 22 49 57 58 19;2025-10-10 3 18 23 32 56 8;2025-10-07 17 26 33 45 56 19;2025-10-03 18 19 38 54 57 19;2025-09-30 4 8 27 37 63 14;2025-09-26 4 21 27 33 49 21;2025-09-23 13 24 41 42 70 18;2025-09-19 2 22 27 42 58 8", "lotto": "2026-11-28 20 24 26 30 47 49;2026-11-25 22 26 29 30 55 57;2026-11-21 19 29 44 48 49 59;2026-11-18 34 35 38 40 47 59;2026-11-14 6 21 23 41 44 50;2026-11-11 9 22 36 46 53 56;2026-11-07 6 24 28 46 53 56;2026-11-04 5 35 44 52 57 59;2026-10-31 12 15 18 21 28 42;2026-10-28 28 31 36 40 51 59;2026-10-24 3 6 35 39 44 53;2026-10-21 3 14 19 40 55 59;2026-10-17 20 21 32 44 46 56;2026-10-14 8 21 35 36 55 56;2026-10-10 14 19 34 39 53 58;2026-10-07 1 3 4 32 33 48;2026-10-03 3 18 23 28 30 56;2026-09-30 17 27 31 40 46 57;2026-09-26 6 9 13 32 46 53;2026-09-23 1 11 15 17 22 38;2026-09-19 1 17 26 27 32 49;2026-09-16 7 12 14 34 41 56;2026-09-12 8 31 42 45 48 49;2026-09-09 4 13 15 28 54 57;2026-09-05 4 6 22 50 53 58;2026-09-02 1 13 47 50 54 59;2026-08-29 6 16 28 30 37 40;2026-08-26 5 10 14 15 30 42;2026-08-22 22 27 29 30 34 50;2026-08-19 16 18 19 22 29 52;2026-08-15 6 7 23 25 36 37;2026-08-12 14 31 34 43 46 57;2026-08-08 2 9 24 26 28 35;2026-08-05 2 9 30 38 42 53;2026-08-01 21 22 28 41 49 57;2026-07-29 6 8 14 24 31 58;2026-07-25 8 17 21 23 54 58;2026-07-22 1 22 30 41 43 46;2026-07-18 13 21 29 34 42 45;2026-07-15 17 20 21 35 37 53;2026-07-11 15 22 35 37 51 57;2026-07-08 12 15 26 27 34 43;2026-07-04 17 22 31 42 51 59;2026-07-01 3 4 10 15 23 51;2026-06-27 3 6 14 31 35 46;2026-06-24 4 11 17 36 48 54;2026-06-20 10 13 19 27 36 56;2026-06-17 4 10 29 32 50 57;2026-06-13 8 10 18 26 54 55;2026-06-10 7 14 41 52 53 56;2026-06-06 2 11 29 31 32 56;2026-06-03 18 37 44 49 50 54;2026-05-30 8 15 35 38 40 58;2026-05-27 1 17 27 39 41 51;2026-05-23 7 13 30 31 36 51;2026-05-20 5 15 20 27 46 53;2026-05-16 9 11 24 27 32 37;2026-05-13 10 20 38 40 44 56;2026-05-09 10 13 14 19 22 26;2026-05-06 11 13 32 34 39 49;2026-05-02 8 13 28 35 49 54;2026-04-29 4 6 8 16 33 49;2026-04-25 15 16 31 33 36 37;2026-04-22 11 17 24 32 52 58;2026-04-18 5 14 15 21 45 49;2026-04-15 10 18 30 34 38 44;2026-04-11 12 13 15 27 38 55;2026-04-08 31 35 36 38 49 55;2026-04-04 30 44 45 50 51 57;2026-04-01 1 15 24 40 42 55;2026-03-28 3 12 37 45 55 56;2026-03-25 16 39 44 47 48 57;2026-03-21 2 9 14 19 23 31;2026-03-18 2 18 21 25 29 34;2026-03-14 15 30 35 43 46 56;2026-03-11 10 18 28 30 46 47;2026-03-07 6 11 19 22 28 50;2026-03-04 2 23 36 38 39 45;2026-02-28 8 18 24 31 42 52;2026-02-25 27 28 29 31 39 52;2026-02-21 2 7 24 26 44 55;2026-02-18 2 18 19 25 34 37;2026-02-14 9 18 24 29 41 48;2026-02-11 1 17 20 23 26 37;2026-02-07 2 13 36 38 51 55;2026-02-04 13 15 34 36 53 59;2026-01-31 6 8 15 21 38 54;2026-01-28 8 9 23 26 38 58;2026-01-24 3 21 34 45 48 53;2026-01-21 4 12 31 34 43 55;2026-01-17 1 2 12 22 40 50;2026-01-14 2 18 24 27 29 39;2026-01-10 3 8 18 28 46 57;2026-01-07 14 22 29 37 43 55;2026-01-03 11 20 24 33 38 39;2025-12-31 8 18 22 23 38 47;2025-12-27 10 16 22 28 36 52;2025-12-24 4 11 23 38 41 49;2025-12-20 3 24 28 34 39 44;2025-12-17 5 8 14 22 40 43;2025-12-13 20 40 41 44 45 55;2025-12-10 1 7 14 35 49 54;2025-12-06 31 38 40 41 52 55;2025-12-03 6 7 16 17 40 41"}, UPDATED="Dec 4, 2026";
+const G={
+ pb:{name:"Powerball",hash:"powerball",k:5,n:69,sp:26,spName:"Powerball",price:2,unit:"$2 per line"},
+ mm:{name:"Mega Millions",hash:"mega-millions",k:5,n:70,sp:24,spName:"Mega Ball",price:5,unit:"$5 per line (multiplier built in)"},
+ lotto:{name:"NY Lotto",hash:"ny-lotto",k:6,n:59,sp:0,spName:"",price:.5,unit:"$1 for 2 lines"}};
+const PRESETS={blend:[35,30,35,0],d30:[100,0,0,0],d60:[0,100,0,0],d90:[0,0,100,0],cold:[0,0,20,80],random:[0,0,0,0]};
+const MIXP={blend:"hot",d30:"hot",d60:"hot",d90:"hot",cold:"bal",random:"any"};
+const WD=[30,60,90];
+const $=id=>document.getElementById(id);
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const S=Object.assign({g:"pb",preset:"blend",w:PRESETS.blend.slice(),mix:"hot",bday:true,odd:true,spread:true,win:90,lines:10},ls.get("lp-settings")||{});
+if(!PRESETS[S.preset]&&S.preset!=="custom"){S.preset="blend";S.w=PRESETS.blend.slice()}if(![30,60,90].includes(S.win))S.win=90;
+let nudge=0,RAWV=0;
+const C=(n,r)=>{if(r<0||r>n)return 0;let x=1;for(let i=1;i<=r;i++)x=x*(n-r+i)/i;return x};
+const fmt=x=>x>=100?Math.round(x).toLocaleString():x.toFixed(x<10?2:1);
+function parse(str,k,sp){return str.split(";").filter(Boolean).map(s=>{const p=s.trim().split(/\s+/);const v=p.slice(1).map(Number);return{d:p[0],m:v.slice(0,k).sort((a,b)=>a-b),s:sp?v[k]:null}})}
+function draws(g){const c=G[g];const base=parse(RAW[g],c.k,c.sp);const add=ls.get("lp-add-"+g)||[];const by={};[...base,...add].forEach(r=>by[r.d]=r);return Object.values(by).sort((a,b)=>a.d<b.d?1:-1)}
+const day=s=>{const[y,m,d]=s.split("-").map(Number);return Date.UTC(y,m-1,d)/864e5};
+function hash(s){let h=1779033703;for(const ch of s)h=Math.imul(h^ch.charCodeAt(0),3432918353),h=h<<13|h>>>19;return h>>>0}
+function rng(seed){let a=hash(seed);return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function counts(rows,n,days,sp){const last=day(rows[0].d);const c=new Array(n+1).fill(0);rows.forEach(r=>{if(last-day(r.d)<=days)(sp?[r.s]:r.m).forEach(x=>c[x]++)});return c}
+function scores(rows,n,sp){const w=S.w,cs=WD.map(d=>counts(rows,n,d,sp));const nm=cs.map(c=>{const m=Math.max(...c)||1;return c.map(v=>v/m)});
+ const gap=new Array(n+1).fill(rows.length);rows.forEach((r,i)=>(sp?[r.s]:r.m).forEach(x=>{if(gap[x]===rows.length)gap[x]=i}));const mg=Math.max(...gap.slice(1))||1;
+ const sc=[0];for(let i=1;i<=n;i++)sc.push((w[0]*nm[0][i]+w[1]*nm[1][i]+w[2]*nm[2][i]+w[3]*gap[i]/mg)/100);return sc}
+function weekStart(){const t=new Date();const d=(t.getDay()+6)%7;t.setDate(t.getDate()-d);return t}
+function build(g){
+ const c=G[g],rows=draws(g),k=c.k,n=c.n,sc=scores(rows,n,false);
+ const ranked=[...Array(n).keys()].map(i=>i+1).sort((a,b)=>sc[b]-sc[a]||a-b);const t3=Math.floor(n/3);
+ const hot=ranked.slice(0,t3),mod=ranked.slice(t3,2*t3),cold=ranked.slice(2*t3);
+ const wk=weekStart();const seed=[g,wk.getFullYear(),wk.getMonth(),wk.getDate(),S.preset,S.w.join(),RAWV,S.mix,S.bday,S.odd,S.spread,nudge].join("|");const R=rng(seed);
+ const samp=(arr,m)=>{const a=arr.slice(),o=[];for(let i=0;i<m;i++)o.push(a.splice(Math.floor(R()*a.length),1)[0]);return o};
+ const plan=S.mix==="hot"?(k===6?[3,2,1]:[3,1,1]):S.mix==="bal"?(k===6?[2,2,2]:[2,2,1]):null;
+ const past=new Set(rows.map(r=>r.m.join()));const used=new Array(n+1).fill(0);const out=[];
+ for(let t=0;t<10;t++){let best=null;
+  for(let pass=0;pass<3&&!best;pass++)for(let i=0;i<1500;i++){
+   const pick=plan?[...samp(hot,plan[0]),...samp(mod,plan[1]),...samp(cold,plan[2])]:samp(ranked,k);
+   const x=[...new Set(pick)].sort((a,b)=>a-b);if(x.length!==k||past.has(x.join())||out.some(o=>o.join()===x.join()))continue;
+   if(pass<2){const odd=x.filter(v=>v%2).length,high=x.filter(v=>v>31).length;
+    if(S.odd&&(odd<2||odd>k-2))continue;if(S.bday&&high<3)continue;
+    if(pass<1){if(x.some((v,j)=>j<k-2&&x[j+2]-v===2))continue;if(S.spread&&new Set(x.map(v=>Math.floor(v/10))).size<4)continue}}
+   let s=x.reduce((a,v)=>a+sc[v],0);
+   if(S.spread){s-=.15*x.reduce((a,v)=>a+used[v],0);for(const o of out){const sh=x.filter(v=>o.includes(v)).length;s-=.5*sh*(sh-1)/2}}
+   s+=R()*1e-6;if(!best||s>best.s)best={x,s}}
+  out.push(best.x);best.x.forEach(v=>used[v]++)}
+ let sps=[];if(c.sp){const ss=scores(rows,c.sp,true);const r2=[...Array(c.sp).keys()].map(i=>i+1).sort((a,b)=>ss[b]-ss[a]||a-b);
+  let pool=S.mix==="any"?samp(r2,10):S.mix==="hot"?[...r2.slice(0,6),...r2.slice(Math.floor(c.sp/2)-1,Math.floor(c.sp/2)+1),...r2.slice(-2)]:[...r2.slice(0,4),...r2.slice(Math.floor(c.sp/2)-2,Math.floor(c.sp/2)+1),...r2.slice(-3)];
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}sps=pool}
+ return{lines:out,sps,rows,wk}}
+
+const API={pb:"d6yy-54nr",mm:"5xaw-6ayf",lotto:"6nbc-h7bj"};let LIVE=false;
+async function live(){for(const g of Object.keys(G)){try{const c=G[g];const r=await fetch(`https://data.ny.gov/resource/${API[g]}.json?$order=draw_date%20DESC&$limit=200`);if(!r.ok)continue;const js=await r.json();
+ const rows=js.map(o=>{const v=String(o.winning_numbers||"").match(/\d+/g)||[];if(c.sp&&v.length===c.k){const f=Object.keys(o).find(x=>/mega|ball/i.test(x));if(f)v.push(o[f])}return(o.draw_date||"").slice(0,10)+" "+v.slice(0,c.k+(c.sp?1:0)).map(Number).join(" ")}).filter(s=>s.split(" ").length===c.k+(c.sp?2:1));
+ if(rows.length>50&&rows[0].slice(0,10)>RAW[g].slice(0,10)){RAW[g]=rows.join(";");RAWV++;LIVE=true}}catch(e){}}if(RAWV)refresh()}
+let cur=null;
+const ballH=(v,sp,hit)=>`<span class="ball${sp?" sp":""}${hit?" hit":""}">${String(v).padStart(2,"0")}</span>`;
+function renderSlip(){const c=G[S.g];const hits=parseWin();
+ $("slip").innerHTML=cur.lines.map((l,i)=>`<li>${l.map(v=>ballH(v,0,hits&&hits.m.includes(v))).join("")}${c.sp?`<span class="plus">+</span>${ballH(cur.sps[i],1,hits&&hits.s===cur.sps[i])}`:""}</li>`).join("");
+ $("weekLbl").textContent="Week of "+cur.wk.toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"})+(nudge?` · set ${nudge+1}`:"");
+ $("lean").textContent=new Set(cur.lines.flat()).size+" different numbers across 10 lines"}
+function renderHeat(){const c=G[S.g],rows=cur.rows;const pick=new Set(cur.lines.flat()),pickS=new Set(cur.sps);
+ const draw=(el,n,sp,ps)=>{const cn=counts(rows,n,S.win,sp);const mx=Math.max(...cn)||1;
+  el.innerHTML=Array.from({length:n},(_,i)=>{const v=i+1,a=cn[v]/mx;return`<div class="cell${ps.has(v)?" pick":""}" style="background:color-mix(in srgb,var(--g) ${Math.round(a*85)}%,transparent);${a>.55?"color:var(--gi)":""}"><b>${v}</b><span style="${a>.55?"color:inherit;opacity:.85":""}">${cn[v]}×</span></div>`}).join("")};
+ draw($("heat"),c.n,false,pick);$("spTitle").hidden=$("heatSp").hidden=!c.sp;if(c.sp){$("spTitle").textContent=c.spName;draw($("heatSp"),c.sp,true,pickS)}
+ const nd=rows.filter(r=>day(rows[0].d)-day(r.d)<=S.win).length;$("heatNote").textContent=`${nd} drawings in the ${S.win} days up to ${rows[0].d}`;
+ document.querySelectorAll("#win button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.d===S.win))}
+function tiers(g){const c=G[g],T=C(c.n,c.k);if(!c.sp){const L=[["6 numbers",1],["5 + bonus",6],["5 numbers",6*52],["4 numbers",C(6,4)*C(53,2)],["3 numbers",C(6,3)*C(53,3)]];return L.map(([a,b])=>[a,T/b])}
+ const L=[[5,1],[5,0],[4,1],[4,0],[3,1],[3,0],[2,1],[1,1],[0,1]];return L.map(([m,s])=>{const p=C(5,m)*C(c.n-5,5-m)/T*(s?1/c.sp:(c.sp-1)/c.sp);return[`${m} ${s?"+ "+c.spName:"numbers"}`.replace("0 + ","").replace(/^1 numbers/,"1 number"),1/p]})}
+function renderOdds(){const c=G[S.g],N=Math.max(1,Math.min(100000,Math.floor(+$("lines").value||1)));S.lines=N;
+ const t=tiers(S.g),pAny=t.reduce((a,[,o])=>a+1/o,0),jack=t[0][1];
+ const cost=c.sp?N*c.price:Math.ceil(N/2);$("oCost").textContent="$"+cost.toLocaleString();
+ const any=1-Math.pow(1-pAny,N);$("oAny").textContent=any>.995?">99%":(any*100).toFixed(any<.1?1:0)+"%";
+ $("oJack").textContent=`${c.unit}. Jackpot: 1 in ${fmt(jack/N)} with ${N.toLocaleString()} line${N>1?"s":""}. Any prize: 1 in ${fmt(1/pAny)} per line.`;
+ $("tiers").innerHTML=t.map(([a,o])=>`<tr><td>${a}</td><td class="r">1 in ${fmt(o)}</td></tr>`).join("")}
+function parseWin(){const v=($("win1").value.match(/\d+/g)||[]).map(Number);const c=G[S.g];if(v.length<c.k)return null;return{m:v.slice(0,c.k),s:c.sp?v[c.k]:null}}
+function renderCheck(){const c=G[S.g],w=parseWin();$("chkHelp").textContent=c.sp?`Type the 5 winning numbers, then the ${c.spName}, separated by spaces.`:"Type the 6 winning numbers, separated by spaces.";
+ if(!w){$("chkOut").textContent="";return}
+ const res=cur.lines.map((l,i)=>{const m=l.filter(v=>w.m.includes(v)).length,s=c.sp&&cur.sps[i]===w.s;return{i,m,s}}).filter(r=>r.m>=(c.sp?3:3)||(r.s));
+ $("chkOut").innerHTML=res.length?res.map(r=>`<div>Line ${r.i+1}: <b>${r.m} number${r.m===1?"":"s"}${r.s?" + "+c.spName:""}</b></div>`).join("")+`<p class="sm mute">Matching balls are circled in green above. Confirm any prize with the NY Lottery.</p>`:"<p class='mute'>No prize matches on these lines.</p>";renderSlip()}
+function chi(rows,n,k){const c=new Array(n+1).fill(0);rows.forEach(r=>r.m.forEach(x=>c[x]++));const e=rows.length*k/n;let x=0;for(let i=1;i<=n;i++)x+=(c[i]-e)**2/e;const df=n-1;const z=(Math.cbrt(x/df)-(1-2/(9*df)))/Math.sqrt(2/(9*df));return{x,df,z}}
+function renderData(){const c=G[S.g],rows=cur.rows,add=(ls.get("lp-add-"+S.g)||[]).length;
+ $("dataNote").textContent=`${rows.length} ${c.name} drawings loaded, ${rows[rows.length-1].d} to ${rows[0].d}${add?` (including ${add} you added)`:""}. ${LIVE?"Loaded live from data.ny.gov.":"Built-in data last updated "+UPDATED+"."} The state feed can run weeks behind, so add newer drawings below.`;
+ const r=chi(rows,c.n,c.k);$("chi").innerHTML=`Randomness check: chi-square ${r.x.toFixed(1)} on ${r.df} degrees of freedom (z = ${r.z.toFixed(2)}). ${Math.abs(r.z)<2?"<b>This is what pure chance looks like.</b> No number is truly hot or cold.":"<b>This is outside the usual range for pure chance.</b> Recheck the data before reading anything into it."}`}
+const TIPS={pb:["Play more lines in the same drawing. It's the only thing that changes your odds.","Matching just the Powerball wins $4. About 1 in 25 lines wins something.","Power Play (an extra $1) multiplies the non-jackpot prizes."],
+ mm:["Play more lines in the same drawing. It's the only thing that changes your odds.","About 1 in 23 lines wins something, and the multiplier is built into the $5 ticket.","Each line costs 2.5 times a Powerball line, so the same budget buys fewer lines."],
+ lotto:["The jackpot odds are about 6 times better than Powerball or Mega Millions.","At $1 for 2 lines, it gives the most jackpot chances per dollar of the three games.","Play more lines in the same drawing. It's the only thing that changes your odds."]};
+const COMMON=["Join a lottery pool to buy more lines, and put the split in writing.","Check every ticket and enter second-chance drawings. Small prizes often go unclaimed.","Set a fixed weekly budget. Over time, every game pays back less than you spend."];
+function renderTips(){$("tips").innerHTML=[...TIPS[S.g],...COMMON].map(t=>`<li style="margin:6px 0">${t}</li>`).join("")}
+function renderSliders(){const L=["Last 30 days","Last 60 days","Last 90 days","Overdue"];$("sliders").innerHTML=L.map((l,i)=>`<div class="rng"><label for="w${i}" style="margin:0;font-weight:400">${l}</label><input type="range" id="w${i}" min="0" max="100" step="5" value="${S.w[i]}"><output id="o${i}">${S.w[i]}%</output></div>`).join("");
+ L.forEach((_,i)=>$("w"+i).addEventListener("input",e=>{S.w[i]=+e.target.value;$("o"+i).textContent=S.w[i]+"%";S.preset="custom";$("preset").value="custom";refresh()}))}
+function all(){const c=G[S.g];document.body.dataset.g=S.g;$("title").textContent=`This week's 10 ${c.name} lines`;
+ document.querySelectorAll(".tabs a").forEach(a=>a.toggleAttribute("aria-current",a.dataset.k===S.g));
+ $("win1").placeholder=c.sp?"e.g. 05 18 26 47 59 01":"e.g. 20 24 26 30 47 49";refresh();renderTips()}
+function refresh(){ls.set("lp-settings",S);cur=build(S.g);renderSlip();renderHeat();renderOdds();renderCheck();renderData()}
+function fromHash(){const h=location.hash.slice(1);const k=Object.keys(G).find(x=>G[x].hash===h);if(k&&k!==S.g){S.g=k;nudge=0;$("win1").value="";all()}}
+$("preset").value=S.preset;$("mix").value=S.mix;$("fBday").checked=S.bday;$("fOdd").checked=S.odd;$("fSpread").checked=S.spread;$("lines").value=S.lines;renderSliders();
+$("preset").addEventListener("change",e=>{S.preset=e.target.value;if(PRESETS[S.preset]){S.w=PRESETS[S.preset].slice();S.mix=MIXP[S.preset];$("mix").value=S.mix;renderSliders()}refresh()});
+$("mix").addEventListener("change",e=>{S.mix=e.target.value;refresh()});
+[["fBday","bday"],["fOdd","odd"],["fSpread","spread"]].forEach(([id,k])=>$(id).addEventListener("change",e=>{S[k]=e.target.checked;refresh()}));
+$("shuffle").addEventListener("click",()=>{nudge++;refresh()});$("reset").addEventListener("click",()=>{nudge=0;refresh()});
+$("copy").addEventListener("click",async()=>{const c=G[S.g];const txt=c.name+" — week of "+cur.wk.toLocaleDateString()+"\n"+cur.lines.map((l,i)=>`${i+1}. ${l.map(v=>String(v).padStart(2,"0")).join(" ")}${c.sp?"  + "+String(cur.sps[i]).padStart(2,"0"):""}`).join("\n");
+ try{await navigator.clipboard.writeText(txt);$("copied").textContent="Copied the 10 lines."}catch(e){$("copied").textContent="Copying didn't work here. Press and hold the lines to select them."}});
+document.querySelectorAll("#win button").forEach(b=>b.addEventListener("click",()=>{S.win=+b.dataset.d;ls.set("lp-settings",S);renderHeat()}));
+$("lines").addEventListener("input",()=>{renderOdds();ls.set("lp-settings",S)});$("win1").addEventListener("input",renderCheck);
+$("addBtn").addEventListener("click",()=>{const c=G[S.g];const got=[],bad=[];$("paste").value.split(/\n/).map(s=>s.trim()).filter(Boolean).forEach(line=>{const m=line.match(/^(\d{4}-\d{2}-\d{2})\D+(.*)$/);const v=m?(m[2].match(/\d+/g)||[]).map(Number):[];const need=c.k+(c.sp?1:0);
+  const ok=m&&v.length===need&&v.slice(0,c.k).every(x=>x>=1&&x<=c.n)&&new Set(v.slice(0,c.k)).size===c.k&&(!c.sp||(v[c.k]>=1&&v[c.k]<=c.sp));
+  if(ok)got.push({d:m[1],m:v.slice(0,c.k).sort((a,b)=>a-b),s:c.sp?v[c.k]:null});else bad.push(line)});
+ const prev=ls.get("lp-add-"+S.g)||[];ls.set("lp-add-"+S.g,[...prev.filter(p=>!got.some(g=>g.d===p.d)),...got]);
+ $("addMsg").textContent=`Added ${got.length} drawing${got.length===1?"":"s"}.`+(bad.length?` Couldn't read ${bad.length} line${bad.length>1?"s":""}: ${bad.slice(0,2).join(" | ")}`:"");if(got.length){$("paste").value=bad.join("\n");refresh()}});
+$("clrBtn").addEventListener("click",()=>{try{localStorage.removeItem("lp-add-"+S.g)}catch(e){}$("addMsg").textContent="Removed the results you added.";refresh()});
+window.addEventListener("hashchange",fromHash);
+const h0=Object.keys(G).find(x=>G[x].hash===location.hash.slice(1));if(h0)S.g=h0;all();live();
+}
+</script>
+</body></html>

@@ -1,0 +1,59 @@
+# Lucky Numbers
+
+A one-page web app that generates 10 lines a week for **Powerball**, **Mega Millions** and **NY Lotto**, weighted toward the numbers that came up most in the last 30, 60 and 90 days of winning results.
+
+Zero guarantee, but hey, ya never know!
+
+## Features
+
+- **10 lines per game per week.** The set stays the same all week. Press **New set** to get another one.
+- **Weighting presets:** a 30/60/90-day blend (the default), any single window, overdue (cold) numbers, or pure random. You can also set the weights yourself with sliders.
+- **Filters:** skip the birthday range (1–31), mix odd and even numbers, and spread numbers across lines to cover more small prizes. No line repeats a past winning combination.
+- **Heat grid:** shows how often each number and special ball came up in the last 30, 60 or 90 days.
+- **Odds and cost calculator:** enter a number of lines to see the cost, the chance of any prize, and the odds for every prize level.
+- **Ticket checker:** type in the winning numbers and your matches are circled.
+- **Randomness check:** a chi-square test on the loaded draws.
+- **Add newer results** by pasting them in. They're saved in your browser only.
+
+## Data
+
+Draw results come from New York State Open Data ([data.ny.gov](https://data.ny.gov)), the official lottery results feed:
+
+| Game | Dataset |
+|---|---|
+| Powerball | `d6yy-54nr` |
+| Mega Millions | `5xaw-6ayf` |
+| NY Lotto | `6nbc-h7bj` |
+
+- `data/draws.json` holds about a year of draws.
+- `index.html` is built with that data inside it, so the app works anywhere, even offline.
+- When the page is hosted where it can reach data.ny.gov (for example, GitHub Pages), it also loads the newest draws live.
+- The **Update draw data** GitHub Action runs every Monday. It fetches new draws, rebuilds `index.html` and commits the changes. You can also run it by hand from the Actions tab.
+
+## Run it
+
+- **Locally:** open `index.html` in a browser.
+- **GitHub Pages:** go to Settings → Pages, choose **Deploy from a branch**, then pick `main` and `/ (root)`.
+
+## Develop
+
+```bash
+python scripts/update_data.py   # refresh data/draws.json from data.ny.gov
+python scripts/build.py         # rebuild index.html from src/template.html
+```
+
+Edit `src/template.html`, not `index.html`, because the build overwrites `index.html`.
+
+## The honest part
+
+Lottery draws are independent, so past results can't predict the next draw. The app's own chi-square check shows that every game's history looks like pure chance. Every line has the same jackpot odds:
+
+| Game | Jackpot odds |
+|---|---|
+| Powerball | 1 in 292,201,338 |
+| Mega Millions | 1 in 290,472,336 |
+| NY Lotto | 1 in 45,057,474 |
+
+The filters only help you avoid numbers lots of other people play, so a win is less likely to be shared. Play for fun and within a budget.
+
+If gambling stops being fun, help is free and confidential in New York: call 1-877-8-HOPENY or text HOPENY (467369).
