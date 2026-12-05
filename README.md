@@ -6,8 +6,10 @@ Zero guarantee, but hey, ya never know!
 
 ## Features
 
-- **10 lines per game per week.** The set stays the same all week. Press **New set** to get another one.
-- **Weighting presets:** a 30/60/90-day blend (the default), any single window, overdue (cold) numbers, or pure random. You can also set the weights yourself with sliders.
+- **Latest results and next draw:** each game shows its most recent winning numbers, the draw date, and the day and date of the next drawing.
+- **1, 2, 5, 10, 20 or 50 lines per game.** The set stays the same until the next drawing. Press **New set** to get another one.
+- **Six methods:** Smart mix (most common recent numbers, kept to the totals and odd/even patterns most past draws had), most common numbers only, common pairs, a wheel of your top numbers, unpopular numbers, or random.
+- **Look-back windows:** the last 30, 60 or 90 days, blended or on their own, or overdue numbers. Sliders let you set your own mix.
 - **Filters:** skip the birthday range (1–31), mix odd and even numbers, and spread numbers across lines to cover more small prizes. No line repeats a past winning combination.
 - **Heat grid:** shows how often each number and special ball came up in the last 30, 60 or 90 days.
 - **Odds and cost calculator:** enter a number of lines to see the cost, the chance of any prize, and the odds for every prize level.
