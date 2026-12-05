@@ -8,6 +8,7 @@ Zero guarantee, but hey, ya never know!
 
 ## Features
 
+- **My Numbers tab:** tap balls on a grid to build your own lucky sets. Picked balls gray out and fly into a tray. Choose which games a set is for, then save it to your list. Saved sets appear on each game tab, are checked against the latest draw, and are included in the ticket checker. They are stored in your browser.
 - **Home tab** with current results for all three games: the latest numbers, the three draws before that, the jackpot and the next draw. Each game also has its own tab.
 - **Latest results, jackpot and next draw:** each game shows its most recent winning numbers, the draw date, the current estimated jackpot (and cash value), and the day and date of the next drawing.
 - **How these lines were chosen:** a step-by-step explanation of the method, using the real numbers behind your lines. Each line also has a tag showing its hot, mid and cold numbers, its total, and its odd count.

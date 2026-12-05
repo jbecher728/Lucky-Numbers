@@ -70,10 +70,17 @@ AMT = r"\$\s*([\d.,]+)\s*(Million|Billion)"
 
 
 def jp_powerball():
-    html = get("https://www.powerball.com/")
-    a = re.search(r"Estimated Jackpot.{0,600}?" + AMT, html, re.S | re.I)
-    c = re.search(r"Cash Value.{0,300}?" + AMT, html, re.S | re.I)
-    return money(*a.groups()), (money(*c.groups()) if c else None)
+    try:
+        html = get("https://www.powerball.com/")
+        a = re.search(r"Estimated Jackpot.{0,600}?" + AMT, html, re.S | re.I)
+        c = re.search(r"Cash Value.{0,300}?" + AMT, html, re.S | re.I)
+        return money(*a.groups()), (money(*c.groups()) if c else None)
+    except Exception as e:  # powerball.com may render the amount with script; fall back
+        print(f"pb: powerball.com unreadable ({e}), trying LotteryUSA")
+        html = get("https://www.lotteryusa.com/powerball/")
+        a = re.search(r"(?:Est\.?|Estimated|Next)\s*jackpot.{0,200}?" + AMT, html, re.S | re.I)
+        c = re.search(r"Cash.{0,80}?" + AMT, html, re.S | re.I)
+        return money(*a.groups()), (money(*c.groups()) if c else None)
 
 
 def jp_megamillions():

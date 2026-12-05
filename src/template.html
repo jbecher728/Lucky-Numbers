@@ -68,6 +68,61 @@ header.band{padding-bottom:0}
   <p class="sm mute" id="homeNote" style="margin-top:18px"></p>
 </div></section>
 
+<style>
+.my{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:900px){.my{grid-template-columns:minmax(0,1fr)}}
+.gpick{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px}
+.gpick label{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;cursor:pointer;font-weight:600}
+.gpick input{width:20px;height:20px;accent-color:var(--g);margin:0}
+.gpick label:has(input:checked){border-color:var(--g);box-shadow:inset 0 0 0 1px var(--g)}
+.tray{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:68px;padding:12px;border-radius:16px;background:color-mix(in srgb,var(--g) 8%,transparent);margin:12px 0}
+.slot{width:clamp(38px,7vw,48px);aspect-ratio:1;border-radius:50%;border:2px dashed var(--line);display:grid;place-items:center;flex:none}
+.slot .ball{width:100%;cursor:pointer;border:0;padding:0}
+.slot.arriving .ball{opacity:0}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:8px;margin:8px 0 4px}
+.bgrid button{width:100%;aspect-ratio:1;min-height:0;padding:0;border:0;border-radius:50%;font:inherit;font-weight:800;font-size:15px;cursor:pointer;transition:opacity .2s,filter .2s,transform .1s}
+.bgrid button:active{transform:scale(.92)}
+.bgrid button.used{opacity:.22;filter:grayscale(1)}
+.bgrid button.full:not(.used){opacity:.55}
+.flyball{position:fixed;z-index:50;pointer-events:none;margin:0}
+.name{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px}
+.mylist{list-style:none;padding:0;margin:0}
+.mylist>li{padding:12px 0;border-bottom:1px solid var(--line)}
+.mylist .row{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.mylist .hd2{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.mylist .acts{display:flex;gap:6px}.mylist .acts button{min-height:36px;padding:0 12px;font-size:14px}
+.gtag{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--mute);margin-right:10px}
+.mres{font-size:13px;color:var(--mute);margin:2px 0}.mres b{color:var(--ink)}
+</style>
+<section class="band" id="myView" hidden><div class="wrap my">
+  <div class="card">
+    <h2>Pick your lucky numbers</h2>
+    <div class="sm mute">Which games is this set for?</div>
+    <div class="gpick" id="myGames">
+      <label data-c="pb"><input type="checkbox" value="pb" checked><span class="dot"></span>Powerball</label>
+      <label data-c="mm"><input type="checkbox" value="mm"><span class="dot"></span>Mega Millions</label>
+      <label data-c="lotto"><input type="checkbox" value="lotto"><span class="dot"></span>NY Lotto</label>
+    </div>
+    <p class="sm mute" id="myRule" style="margin:4px 0 0"></p>
+    <div class="tray" id="tray" aria-label="Your picks"></div>
+    <label for="myName" class="sm mute">Name (optional)</label>
+    <input class="name" id="myName" maxlength="40" placeholder="e.g. Birthdays, Dad's numbers" autocomplete="off">
+    <div class="btns"><button class="pri" id="mySave" disabled>Save to my list</button><button id="myClear">Clear</button><button id="myQuick">Fill the rest at random</button></div>
+    <p class="sm" id="myMsg" aria-live="polite"></p>
+    <h3 style="margin:18px 0 0" id="mainHead">Numbers</h3>
+    <div class="bgrid" id="bgMain"></div>
+    <h3 style="margin:18px 0 0" id="spHead">Powerball</h3>
+    <div class="bgrid" id="bgSp"></div>
+  </div>
+  <div class="card">
+    <h2>My saved numbers</h2>
+    <p class="sm mute" id="myCount" style="margin:0"></p>
+    <ul class="mylist" id="myList"></ul>
+    <div class="btns"><button id="myCopy">Copy my list</button></div>
+    <p class="sm mute" id="myNote">Your list is saved in this browser on this device.</p>
+  </div>
+</div></section>
+
 <div id="gameView">
 <style>
 .main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;align-items:start}
@@ -104,6 +159,7 @@ header.band{padding-bottom:0}
     <ol class="slip" id="slip"></ol>
     <div class="btns"><button class="pri" id="shuffle">New set</button><button id="copy">Copy lines</button><button id="reset">Original set</button></div>
     <p class="sm mute" id="copied" aria-live="polite"></p>
+    <div id="mine"></div>
     <details class="how" id="how" open><summary>How these lines were chosen</summary><div id="howBody"></div></details>
   </div>
   <div class="card ctl">
@@ -271,10 +327,10 @@ const ballH=(v,cls,hit)=>`<span class="ball${cls}${hit?" hit":""}">${pad(v)}</sp
 
 const money=v=>v>=1e9?"$"+(v/1e9).toFixed(2).replace(/\.?0+$/,"")+" billion":v>=1e6?"$"+(v/1e6).toFixed(1).replace(/\.0$/,"")+" million":"$"+Math.round(v).toLocaleString();
 function jackpot(g){const j=JP[g],sd=sched(g);if(!j||!j.amount)return null;return{amt:money(j.amount),cash:j.cash?money(j.cash):"",fresh:j.for>=sd.next,for:j.for}}
-const VIEWS=["home",...Object.keys(G)];
-function viewHash(v){return v==="home"?"home":G[v].hash}
-function renderTabs(){$("tabs").innerHTML=VIEWS.map(v=>{const sel=v===S.view;const j=v==="home"?null:jackpot(v);
- return`<a role="tab" id="tab-${v}" href="#${viewHash(v)}" aria-selected="${sel}" tabindex="${sel?0:-1}" ${v==="home"?"":`data-c="${v}"`}>${v==="home"?"Home":`<span><span class="dot"></span>${G[v].name}</span>`}<small>${v==="home"?"All results":j&&j.fresh?j.amt:"&nbsp;"}</small></a>`}).join("")}
+const VIEWS=["home",...Object.keys(G),"my"];
+function viewHash(v){return v==="home"?"home":v==="my"?"my-numbers":G[v].hash}
+function renderTabs(){$("tabs").innerHTML=VIEWS.map(v=>{const sel=v===S.view;const j=G[v]?jackpot(v):null;
+ return`<a role="tab" id="tab-${v}" href="#${viewHash(v)}" aria-selected="${sel}" tabindex="${sel?0:-1}" ${G[v]?`data-c="${v}"`:""}>${v==="home"?"Home":v==="my"?"My Numbers":`<span><span class="dot"></span>${G[v].name}</span>`}<small>${v==="home"?"All results":v==="my"?(mySaved().length?mySaved().length+" saved":"Save your own"):j&&j.fresh?j.amt:"&nbsp;"}</small></a>`}).join("")}
 function renderHome(){$("home").innerHTML=Object.keys(G).map(g=>{const c=G[g],rows=draws(g),r=rows[0],sd=sched(g),j=jackpot(g),behind=r.d<sd.prev;
  return`<article class="card gcard" data-c="${g}"><div class="top"><h2><span class="dot"></span>${c.name}</h2><span class="sm mute">${pretty(r.d,{weekday:"long"})}</span></div>
  <div class="balls">${r.m.map(v=>ballH(v,"")).join("")}${c.sp?ballH(r.s," sp"):""}</div>
@@ -285,6 +341,70 @@ function renderHome(){$("home").innerHTML=Object.keys(G).map(g=>{const c=G[g],ro
  <a class="go" href="#${c.hash}">Get my ${c.name} lines</a></article>`}).join("");
  $("homeNote").textContent=`Results from New York State Open Data. ${LIVE?"Loaded live.":"Last updated "+UPDATED+"."} Jackpots are estimates from the official game sites and LotteryUSA.`}
 function renderLatest(){const c=G[S.g],r=cur.rows[0];$("latest").innerHTML=`<span class="sm mute">Latest draw · ${pretty(r.d)}</span>${r.m.map(v=>ballH(v," s")).join("")}${c.sp?ballH(r.s," s sp"):""}`}
+
+const MY_KEY="ln-my";let MY={games:["pb"],main:[],sp:null,edit:null};
+const mySaved=()=>ls.get(MY_KEY)||[];const mySet=v=>ls.set(MY_KEY,v);
+function myRule(){const gs=MY.games;if(!gs.length)return null;if(gs.includes("lotto"))return{k:6,n:59,sp:0,spName:""};
+ const n=Math.min(...gs.map(g=>G[g].n)),sp=Math.min(...gs.map(g=>G[g].sp));return{k:5,n,sp,spName:gs.length>1?"Powerball / Mega Ball":G[gs[0]].spName}}
+function myTrim(){const r=myRule();if(!r){return}MY.main=MY.main.filter(v=>v<=r.n).slice(0,r.k);if(!r.sp||MY.sp>r.sp)MY.sp=null}
+const reduce=()=>!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
+function fly(fromEl,toEl,html,done){if(!fromEl||!toEl||reduce()||!Element.prototype.animate){done();return}const a=fromEl.getBoundingClientRect(),b=toEl.getBoundingClientRect();
+ const c=document.createElement("span");c.className="flyball";c.innerHTML=html;Object.assign(c.style,{left:a.left+"px",top:a.top+"px",width:a.width+"px",height:a.height+"px"});document.body.appendChild(c);
+ const anim=c.animate([{transform:"translate(0,0) scale(1)"},{transform:`translate(${b.left-a.left}px,${b.top-a.top}px) scale(${b.width/a.width})`}],{duration:380,easing:"cubic-bezier(.3,.7,.3,1)"});
+ anim.onfinish=()=>{c.remove();done()}}
+function renderMy(arrive){const r=myRule();const box=$("myView");
+ document.querySelectorAll("#myGames input").forEach(i=>i.checked=MY.games.includes(i.value));
+ if(!r){$("myRule").textContent="Choose at least one game.";$("tray").innerHTML="";$("bgMain").innerHTML="";$("bgSp").innerHTML="";$("spHead").hidden=true;$("mySave").disabled=true;renderMyList();return}
+ const gc=MY.games.length===1?MY.games[0]:"pb";box.dataset.c=gc;
+ $("myRule").textContent=r.sp?`Pick ${r.k} numbers from 1–${r.n} and 1 ${r.spName} from 1–${r.sp}.`+(MY.games.length>1?" These ranges work for both games.":""):`Pick 6 numbers from 1–59.`;
+ const slots=[...Array(r.k).keys()].map(i=>{const v=MY.main[i];return`<span class="slot${arrive&&arrive.t==="m"&&arrive.v===v?" arriving":""}" data-i="${i}">${v?`<button class="ball" data-rm="${v}" aria-label="Remove ${v}">${pad(v)}</button>`:""}</span>`}).join("");
+ const spSlot=r.sp?`<span class="plus">+</span><span class="slot${arrive&&arrive.t==="s"?" arriving":""}" id="spSlot">${MY.sp?`<button class="ball sp" data-rms="1" aria-label="Remove ${r.spName} ${MY.sp}">${pad(MY.sp)}</button>`:""}</span>`:"";
+ $("tray").innerHTML=slots+spSlot;
+ const full=MY.main.length>=r.k;
+ $("mainHead").textContent=`Numbers (${MY.main.length} of ${r.k})`;
+ $("bgMain").innerHTML=Array.from({length:r.n},(_,i)=>{const v=i+1,u=MY.main.includes(v);return`<button class="ball${u?" used":full?" full":""}" data-v="${v}" aria-pressed="${u}">${v}</button>`}).join("");
+ $("spHead").hidden=!r.sp;$("spHead").textContent=r.sp?`${r.spName} (${MY.sp?1:0} of 1)`:"";
+ $("bgSp").innerHTML=r.sp?Array.from({length:r.sp},(_,i)=>{const v=i+1,u=MY.sp===v;return`<button class="ball sp${u?" used":MY.sp?" full":""}" data-s="${v}" aria-pressed="${u}">${v}</button>`}).join(""):"";
+ $("mySave").disabled=!(MY.main.length===r.k&&(!r.sp||MY.sp));$("mySave").textContent=MY.edit?"Save changes":"Save to my list";
+ renderMyList()}
+function myMatches(e){return e.games.map(g=>{const c=G[g],rows=draws(g);if(!rows.length)return"";const r=rows[0];const m=e.m.filter(v=>r.m.includes(v)).length,s=c.sp&&e.s===r.s;
+ return`<div class="mres">${c.name} ${pretty(r.d)}: <b>${m} number${m===1?"":"s"}${s?" + "+c.spName:""}</b>${m>=3||s?" · could be a prize, check your ticket":""}</div>`}).join("")}
+function renderMyList(){const L=mySaved();$("myCount").textContent=L.length?`${L.length} saved set${L.length===1?"":"s"}`:"No saved sets yet. Pick numbers on the left and press Save.";
+ $("myList").innerHTML=L.map(e=>`<li><div class="hd2"><strong>${esc(e.name)}</strong><span class="acts"><button data-ed="${e.id}">Edit</button><button data-del="${e.id}">Delete</button></span></div>
+ <div>${e.games.map(g=>`<span class="gtag" data-c="${g}"><span class="dot"></span>${G[g].name}</span>`).join("")}</div>
+ <div class="row" data-c="${e.games.length===1?e.games[0]:"pb"}">${e.m.map(v=>ballH(v," s")).join("")}${e.s?ballH(e.s," s sp"):""}</div>${myMatches(e)}</li>`).join("");
+ $("myCopy").hidden=!L.length}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function renderMine(){const g=S.g,c=G[g],L=mySaved().filter(e=>e.games.includes(g));
+ $("mine").innerHTML=L.length?`<div class="how"><strong>Your lucky numbers</strong>${L.map(e=>`<div class="row" style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:8px 0 0"><span class="sm mute" style="width:100%">${esc(e.name)}</span>${e.m.map(v=>ballH(v," s")).join("")}${c.sp&&e.s?ballH(e.s," s sp"):""}</div>`).join("")}<p class="sm mute" style="margin:6px 0 0"><a href="#my-numbers">Edit my numbers</a></p></div>`:""}
+let myUndo=null;
+$("myGames").addEventListener("change",e=>{const v=e.target.value,on=e.target.checked;let gs=MY.games.filter(x=>x!==v);let msg="";
+ if(on){if(v==="lotto"&&gs.some(x=>x!=="lotto")){gs=[];msg="NY Lotto uses 6 numbers, so it gets its own set. Powerball and Mega Millions were unchecked."}
+  else if(v!=="lotto"&&gs.includes("lotto")){gs=gs.filter(x=>x!=="lotto");msg="NY Lotto uses 6 numbers, so it can't share a set with Powerball or Mega Millions. It was unchecked."}gs.push(v)}
+ MY.games=gs;myTrim();$("myMsg").textContent=msg;renderMy()});
+$("bgMain").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;const v=+b.dataset.v,r=myRule();
+ if(MY.main.includes(v)){MY.main=MY.main.filter(x=>x!==v);renderMy();return}
+ if(MY.main.length>=r.k){$("myMsg").textContent=`You've picked all ${r.k}. Tap a number in the tray to swap it out.`;return}
+ $("myMsg").textContent="";MY.main.push(v);const idx=MY.main.length-1;renderMy({t:"m",v});
+ const slot=document.querySelector(`#tray .slot[data-i="${idx}"]`),nb=document.querySelector(`#bgMain button[data-v="${v}"]`);
+ fly(nb,slot,`<span class="ball" style="width:100%">${pad(v)}</span>`,()=>slot&&slot.classList.remove("arriving"))});
+$("bgSp").addEventListener("click",e=>{const b=e.target.closest("button[data-s]");if(!b)return;const v=+b.dataset.s;
+ if(MY.sp===v){MY.sp=null;renderMy();return}MY.sp=v;$("myMsg").textContent="";renderMy({t:"s"});
+ const slot=$("spSlot"),nb=document.querySelector(`#bgSp button[data-s="${v}"]`);fly(nb,slot,`<span class="ball sp" style="width:100%">${pad(v)}</span>`,()=>slot&&slot.classList.remove("arriving"))});
+$("tray").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.rm)MY.main=MY.main.filter(x=>x!==+b.dataset.rm);if(b.dataset.rms)MY.sp=null;renderMy()});
+$("myClear").addEventListener("click",()=>{MY.main=[];MY.sp=null;MY.edit=null;$("myName").value="";$("myMsg").textContent="";renderMy()});
+$("myQuick").addEventListener("click",()=>{const r=myRule();if(!r)return;const left=[...Array(r.n).keys()].map(i=>i+1).filter(v=>!MY.main.includes(v));
+ while(MY.main.length<r.k)MY.main.push(left.splice(Math.floor(Math.random()*left.length),1)[0]);if(r.sp&&!MY.sp)MY.sp=1+Math.floor(Math.random()*r.sp);renderMy()});
+$("mySave").addEventListener("click",()=>{const r=myRule();if(!r||MY.main.length!==r.k||(r.sp&&!MY.sp))return;const L=mySaved();
+ const entry={id:MY.edit||Date.now().toString(36),name:$("myName").value.trim()||`Set ${L.length+(MY.edit?0:1)}`,games:MY.games.slice(),m:MY.main.slice().sort((a,b)=>a-b),s:r.sp?MY.sp:null};
+ const i=L.findIndex(x=>x.id===entry.id);if(i>=0)L[i]=entry;else L.unshift(entry);mySet(L);
+ $("myMsg").textContent=`Saved “${entry.name}”.`;MY.main=[];MY.sp=null;MY.edit=null;$("myName").value="";renderMy();renderTabs()});
+$("myList").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const L=mySaved();
+ if(b.dataset.del){const i=L.findIndex(x=>x.id===b.dataset.del);if(i<0)return;myUndo={e:L[i],i};L.splice(i,1);mySet(L);renderMy();renderTabs();
+  $("myMsg").innerHTML=`Deleted “${esc(myUndo.e.name)}”. <button id="myUndoBtn" style="min-height:36px">Undo</button>`;$("myUndoBtn").onclick=()=>{const L2=mySaved();L2.splice(myUndo.i,0,myUndo.e);mySet(L2);$("myMsg").textContent="Restored.";renderMy();renderTabs()}}
+ if(b.dataset.ed){const x=L.find(y=>y.id===b.dataset.ed);if(!x)return;MY={games:x.games.slice(),main:x.m.slice(),sp:x.s,edit:x.id};$("myName").value=x.name;$("myMsg").textContent=`Editing “${x.name}”.`;renderMy();$("tray").scrollIntoView({behavior:reduce()?"auto":"smooth",block:"center"})}});
+$("myCopy").addEventListener("click",async()=>{const txt=mySaved().map(e=>`${e.name} (${e.games.map(g=>G[g].name).join(", ")}): ${e.m.map(pad).join(" ")}${e.s?" + "+pad(e.s):""}`).join("\n");
+ try{await navigator.clipboard.writeText(txt);$("myNote").textContent="Copied your list."}catch(err){$("myNote").textContent="Copying didn't work here."}});
 function renderSlip(){const c=G[S.g],hits=parseWin(),N=S.count[S.g];
  $("nxLbl").textContent=`${c.name} · next drawing ${cur.sd.rel}`;$("nxWhen").textContent=pretty(cur.sd.next,{weekday:"long",month:"long"});const j=jackpot(S.g);$("nxJp").textContent=j?(j.fresh?`Jackpot: ${j.amt}${j.cash?" (cash value "+j.cash+")":""}`:`Last known jackpot: ${j.amt} (for ${pretty(j.for)}). The new amount isn't loaded yet.`):"";
  $("cnt").innerHTML=COUNTS.map(v=>`<button data-n="${v}" aria-pressed="${v===N}">${v}</button>`).join("");
@@ -341,7 +461,9 @@ function renderCheck(){const c=G[S.g],w=parseWin();$("chkHelp").textContent=c.sp
  $("win1").placeholder=c.sp?"e.g. 05 18 26 47 59 01":"e.g. 20 24 26 30 47 49";
  if(!w){$("chkOut").textContent="";return}
  const res=cur.lines.map((l,i)=>({i,m:l.filter(v=>w.m.includes(v)).length,s:!!(c.sp&&cur.sps[i]===w.s)})).filter(r=>r.m>=3||r.s);
- $("chkOut").innerHTML=res.length?res.map(r=>`<div>Line ${r.i+1}: <b>${r.m} number${r.m===1?"":"s"}${r.s?" + "+c.spName:""}</b></div>`).join("")+`<p class="sm mute">Matching balls are circled in green. Confirm any prize with the NY Lottery.</p>`:"<p class='mute'>No prize matches on these lines.</p>"}
+ const mine=mySaved().filter(e=>e.games.includes(S.g)).map(e=>({n:e.name,m:e.m.filter(v=>w.m.includes(v)).length,s:!!(c.sp&&e.s===w.s)})).filter(r=>r.m>=3||r.s);
+ const mineH=mine.map(r=>`<div>${esc(r.n)}: <b>${r.m} number${r.m===1?"":"s"}${r.s?" + "+c.spName:""}</b></div>`).join("");
+ $("chkOut").innerHTML=mineH+(res.length?res.map(r=>`<div>Line ${r.i+1}: <b>${r.m} number${r.m===1?"":"s"}${r.s?" + "+c.spName:""}</b></div>`).join("")+`<p class="sm mute">Matching balls are circled in green. Confirm any prize with the NY Lottery.</p>`:mineH?"":"<p class='mute'>No prize matches on these lines.</p>")}
 function chi(rows,n,k){const c=new Array(n+1).fill(0);rows.forEach(r=>r.m.forEach(x=>c[x]++));const e=rows.length*k/n;let x=0;for(let i=1;i<=n;i++)x+=(c[i]-e)**2/e;const df=n-1;return{x,df,z:(Math.cbrt(x/df)-(1-2/(9*df)))/Math.sqrt(2/(9*df))}}
 function renderData(){const c=G[S.g],rows=cur.rows,add=(ls.get("ln-add-"+S.g)||[]).length;
  $("dataNote").textContent=`${rows.length} ${c.name} drawings loaded, ${pretty(rows[rows.length-1].d,{year:"numeric"})} to ${pretty(rows[0].d,{year:"numeric"})}${add?` (including ${add} you added)`:""}. ${LIVE?"Loaded live from data.ny.gov.":"Built-in data last updated "+UPDATED+"."}`;
@@ -352,14 +474,14 @@ const TIPS={pb:["Matching just the Powerball wins $4. About 1 in 25 lines wins s
 const COMMON=["Play more lines in the same drawing. It's the only thing that changes your odds.","Join a lottery pool to buy more lines, and put the split in writing.","Check every ticket and enter second-chance drawings. Small prizes often go unclaimed.","Set a fixed weekly budget. Over time, every game pays back less than you spend."];
 function renderSliders(){const L=["Last 30 days","Last 60 days","Last 90 days","Overdue"];$("sliders").innerHTML=L.map((l,i)=>`<div class="rng"><label for="w${i}" style="margin:0;font-weight:400">${l}</label><input type="range" id="w${i}" min="0" max="100" step="5" value="${S.w[i]}"><output id="o${i}">${S.w[i]}%</output></div>`).join("");
  L.forEach((_,i)=>$("w"+i).addEventListener("input",e=>{S.w[i]=+e.target.value;$("o"+i).textContent=S.w[i]+"%";S.preset="custom";$("preset").value="custom";refresh()}))}
-function all(){const home=S.view==="home";document.body.dataset.g=home?"home":S.g;$("homeView").hidden=!home;$("gameView").hidden=home;if(home){ls.set("ln-settings",S);renderTabs();renderHome();return}$("lines").value=S.count[S.g];$("tips").innerHTML=[...TIPS[S.g],...COMMON].map(t=>`<li style="margin:6px 0">${t}</li>`).join("");refresh()}
-function refresh(){ls.set("ln-settings",S);renderTabs();if(S.view==="home"){renderHome();return}cur=build(S.g);renderLatest();renderSlip();renderDesc();renderHow();renderHeat();renderOdds();renderCheck();renderData()}
+function all(){const v=S.view,home=v==="home",my=v==="my";document.body.dataset.g=home||my?"home":S.g;$("homeView").hidden=!home;$("myView").hidden=!my;$("gameView").hidden=home||my;if(home||my){ls.set("ln-settings",S);renderTabs();home?renderHome():renderMy();return}$("lines").value=S.count[S.g];$("tips").innerHTML=[...TIPS[S.g],...COMMON].map(t=>`<li style="margin:6px 0">${t}</li>`).join("");refresh()}
+function refresh(){ls.set("ln-settings",S);renderTabs();if(S.view==="home"){renderHome();return}if(S.view==="my"){renderMy();return}cur=build(S.g);renderLatest();renderSlip();renderMine();renderDesc();renderHow();renderHeat();renderOdds();renderCheck();renderData()}
 const API={pb:"d6yy-54nr",mm:"5xaw-6ayf",lotto:"6nbc-h7bj"};
 async function live(){for(const g of Object.keys(G)){try{const c=G[g];const r=await fetch(`https://data.ny.gov/resource/${API[g]}.json?$order=draw_date%20DESC&$limit=200`);if(!r.ok)continue;const js=await r.json();
  const rows=js.map(o=>{const v=String(o.winning_numbers||"").match(/\d+/g)||[];if(c.sp&&v.length===c.k){const f=Object.keys(o).find(x=>/mega|ball/i.test(x));if(f)v.push(o[f])}return(o.draw_date||"").slice(0,10)+" "+v.slice(0,c.k+(c.sp?1:0)).map(Number).join(" ")}).filter(s=>s.split(" ").length===c.k+(c.sp?2:1));
  if(rows.length>50&&rows[0].slice(0,10)>RAW[g].slice(0,10)){RAW[g]=rows.join(";");RAWV++;LIVE=true}}catch(e){}}if(RAWV)refresh()}
-function hashView(){const h=location.hash.slice(1);if(!h||h==="home")return"home";return Object.keys(G).find(x=>G[x].hash===h)||null}
-function fromHash(){const v=hashView();if(!v||v===S.view)return;S.view=v;if(v!=="home"&&v!==S.g){S.g=v;nudge=0;$("win1").value=""}all();window.scrollTo(0,0)}
+function hashView(){const h=location.hash.slice(1);if(!h||h==="home")return"home";if(h==="my-numbers")return"my";return Object.keys(G).find(x=>G[x].hash===h)||null}
+function fromHash(){const v=hashView();if(!v||v===S.view)return;S.view=v;if(G[v]&&v!==S.g){S.g=v;nudge=0;$("win1").value=""}all();window.scrollTo(0,0)}
 $("method").value=S.method;$("preset").value=S.preset;$("fBday").checked=S.bday;$("fOdd").checked=S.odd;$("fSpread").checked=S.spread;renderSliders();
 $("method").addEventListener("change",e=>{S.method=e.target.value;nudge=0;refresh()});
 $("preset").addEventListener("change",e=>{S.preset=e.target.value;if(PRESETS[S.preset]){S.w=PRESETS[S.preset].slice();renderSliders()}refresh()});
@@ -378,7 +500,7 @@ $("addBtn").addEventListener("click",()=>{const c=G[S.g];const got=[],bad=[];$("
  $("addMsg").textContent=`Added ${got.length} drawing${got.length===1?"":"s"}.`+(bad.length?` Couldn't read ${bad.length} line${bad.length>1?"s":""}: ${bad.slice(0,2).join(" | ")}`:"");if(got.length){$("paste").value=bad.join("\n");refresh()}});
 $("clrBtn").addEventListener("click",()=>{try{localStorage.removeItem("ln-add-"+S.g)}catch(e){}$("addMsg").textContent="Removed the results you added.";refresh()});
 window.addEventListener("hashchange",fromHash);
-S.view=hashView()||"home";if(S.view!=="home")S.g=S.view;all();live();
+S.view=hashView()||"home";if(G[S.view])S.g=S.view;all();live();
 $("tabs").addEventListener("keydown",e=>{if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return;const i=VIEWS.indexOf(S.view)+(e.key==="ArrowRight"?1:-1);const v=VIEWS[(i+VIEWS.length)%VIEWS.length];location.hash=viewHash(v);setTimeout(()=>$("tab-"+v)&&$("tab-"+v).focus(),0)});
 }
 </script>
