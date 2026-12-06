@@ -12,7 +12,10 @@
    LAYOUT: game cards in the header, slip + controls, then heat grid, odds, checker, data. */
 :root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#101216);--card:light-dark(#fff,#191c22);--ink:light-dark(#14161b,#eef0f4);--mute:light-dark(#5d6370,#9aa1ad);--line:light-dark(#e2e4e9,#2a2e37);--g:#c8102e;--gi:#fff}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-body[data-g=home]{--g:#1d2330;--gi:#fff}body[data-g=mm],[data-c=mm]{--g:#e3a400;--gi:#1a1400}body[data-g=lotto],[data-c=lotto]{--g:#0b5cad;--gi:#fff}[data-c=pb]{--g:#c8102e;--gi:#fff}
+body[data-g=home]{--g:#1d2330;--gi:#fff}
+body[data-g=pb],[data-c=pb]{--g:#c8102e;--gi:#fff}body[data-g=mm],[data-c=mm]{--g:#e3a400;--gi:#1a1400}body[data-g=mfl],[data-c=mfl]{--g:#1f8a4c;--gi:#fff}body[data-g=lotto],[data-c=lotto]{--g:#0b5cad;--gi:#fff}
+body[data-g=take5],[data-c=take5]{--g:#8e24aa;--gi:#fff}body[data-g=pick10],[data-c=pick10]{--g:#0d7f8c;--gi:#fff}body[data-g=numbers],[data-c=numbers]{--g:#e0661b;--gi:#fff}body[data-g=win4],[data-c=win4]{--g:#b0187a;--gi:#fff}
+body[data-g=qd],[data-c=qd]{--g:#3949ab;--gi:#fff}body[data-g=dots],[data-c=dots]{--g:#d81b60;--gi:#fff}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
 h1,h2{line-height:1.05;text-wrap:balance;margin:0 0 8px}h1{font-size:clamp(30px,5vw,44px);font-weight:800}h2{font-size:26px;font-weight:800}
@@ -50,8 +53,9 @@ header.band{padding-bottom:0}
 </div></header>
 
 <style>
-.home{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
-@media(max-width:900px){.home{grid-template-columns:minmax(0,1fr)}}
+.home{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:20px;margin-bottom:34px}
+.grp{font-size:22px;margin:0 0 14px}
+.md{display:inline-grid;place-items:center;width:30px;aspect-ratio:1;border-radius:50%;font-weight:800;font-size:13px;color:#fff;flex:none;box-shadow:0 1px 2px rgba(0,0,0,.2)}
 .gcard{border-top:8px solid var(--g)}
 .gcard .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
 .gcard h2{margin:0}.gcard .balls{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 4px}
@@ -64,7 +68,8 @@ header.band{padding-bottom:0}
 .latest{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:14px}.latest .sm{margin-right:6px}
 </style>
 <section class="band" id="homeView" hidden><div class="wrap">
-  <div class="home" id="home"></div>
+  <h2 class="grp">Jackpot games</h2><div class="home" id="homeBig"></div>
+  <h2 class="grp">Daily games</h2><div class="home" id="homeDaily"></div>
   <p class="sm mute" id="homeNote" style="margin-top:18px"></p>
 </div></section>
 
@@ -99,9 +104,6 @@ header.band{padding-bottom:0}
     <h2>Pick your lucky numbers</h2>
     <div class="sm mute">Which games is this set for?</div>
     <div class="gpick" id="myGames">
-      <label data-c="pb"><input type="checkbox" value="pb" checked><span class="dot"></span>Powerball</label>
-      <label data-c="mm"><input type="checkbox" value="mm"><span class="dot"></span>Mega Millions</label>
-      <label data-c="lotto"><input type="checkbox" value="lotto"><span class="dot"></span>NY Lotto</label>
     </div>
     <p class="sm mute" id="myRule" style="margin:4px 0 0"></p>
     <div class="tray" id="tray" aria-label="Your picks"></div>
@@ -119,7 +121,7 @@ header.band{padding-bottom:0}
     <p class="sm mute" id="myCount" style="margin:0"></p>
     <ul class="mylist" id="myList"></ul>
     <div class="btns"><button id="myCopy">Copy my list</button></div>
-    <p class="sm mute" id="myNote">Your list is saved in this browser on this device.</p>
+    <p class="sm mute" id="myNote">Your list is saved in this browser on this device. Numbers, Win 4, Quick Draw and Money Dots aren't in My Numbers yet.</p>
   </div>
 </div></section>
 
@@ -153,16 +155,20 @@ header.band{padding-bottom:0}
     <div class="latest" id="latest"></div>
     <div class="nextd">
       <div><div class="sm mute" id="nxLbl">Next drawing</div><div class="when" id="nxWhen">…</div><div class="sm" id="nxJp"></div></div>
-      <div><div class="sm mute" style="margin-bottom:4px">How many lines</div><div class="seg" id="cnt" role="group" aria-label="How many lines"></div></div>
+      <div style="display:flex;gap:14px;flex-wrap:wrap"><div id="spotsBox" hidden><div class="sm mute" style="margin-bottom:4px">Spots per line</div><div class="seg" id="spots" role="group" aria-label="Spots per line"></div></div>
+      <div id="cntBox"><div class="sm mute" style="margin-bottom:4px">How many lines</div><div class="seg" id="cnt" role="group" aria-label="How many lines"></div></div></div>
     </div>
+    <div id="dotsPanel" hidden></div>
+    <div id="linesBox">
     <p class="sm mute" id="lean" style="margin:0 0 4px"></p>
     <ol class="slip" id="slip"></ol>
     <div class="btns"><button class="pri" id="shuffle">New set</button><button id="copy">Copy lines</button><button id="reset">Original set</button></div>
     <p class="sm mute" id="copied" aria-live="polite"></p>
     <div id="mine"></div>
+    </div>
     <details class="how" id="how" open><summary>How these lines were chosen</summary><div id="howBody"></div></details>
   </div>
-  <div class="card ctl">
+  <div class="card ctl" id="ctlCard">
     <h2>How to pick</h2>
     <label for="method">Method</label>
     <select id="method">
@@ -176,16 +182,16 @@ header.band{padding-bottom:0}
     <div class="desc" id="mdesc"></div>
     <label for="preset">Look back over</label>
     <select id="preset">
-      <option value="blend">Last 30 / 60 / 90 days, blended</option>
-      <option value="d30">Last 30 days only</option>
-      <option value="d60">Last 60 days only</option>
-      <option value="d90">Last 90 days only</option>
+      <option value="blend" id="opBlend">Blend of all three</option>
+      <option value="d30" id="opW0">Shortest window only</option>
+      <option value="d60" id="opW1">Middle window only</option>
+      <option value="d90" id="opW2">Longest window only</option>
       <option value="cold">Overdue (cold) numbers</option>
       <option value="custom">Custom</option>
     </select>
     <div id="sliders"></div>
     <label>Filters</label>
-    <div class="chk"><input type="checkbox" id="fBday" checked><label for="fBday">Skip the birthday range: at least 3 numbers above 31</label></div>
+    <div class="chk" id="fBdayRow"><input type="checkbox" id="fBday" checked><label for="fBday">Skip the birthday range: at least 3 numbers above 31</label></div>
     <div class="chk"><input type="checkbox" id="fOdd" checked><label for="fOdd">Mix odd and even numbers</label></div>
     <div class="chk"><input type="checkbox" id="fSpread" checked><label for="fSpread">Spread numbers across lines</label></div>
     <p class="sm mute">No method changes the odds of a single line. Methods change which numbers you play and how your lines overlap.</p>
@@ -200,8 +206,8 @@ header.band{padding-bottom:0}
 .hd{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:end}
 </style>
 <section class="band" style="padding-top:0"><div class="wrap card">
-  <div class="hd"><div><h2>How often each number came up</h2><p class="mute sm" id="heatNote" style="margin:0"></p></div>
-  <div class="seg" id="win" role="group" aria-label="Window"><button data-d="30">30 days</button><button data-d="60">60 days</button><button data-d="90">90 days</button></div></div>
+  <div class="hd"><div><h2 id="heatTitle">How often each number came up</h2><p class="mute sm" id="heatNote" style="margin:0"></p></div>
+  <div class="seg" id="win" role="group" aria-label="Window"></div></div>
   <div class="grid" id="heat"></div>
   <h3 id="spTitle" style="margin:22px 0 0">Powerball</h3>
   <div class="grid" id="heatSp"></div>
@@ -218,21 +224,21 @@ table{width:100%;border-collapse:collapse;margin-top:10px}td,th{padding:7px 4px;
 <section class="band" style="padding-top:0"><div class="wrap two">
   <div class="card">
     <h2>Odds and cost</h2>
-    <label for="lines" style="font-weight:600">Lines per drawing</label>
+    <label for="lines" style="font-weight:600" id="linesLbl">Lines per drawing</label>
     <input class="num" id="lines" type="number" min="1" max="100000" value="10" inputmode="numeric">
     <div class="stat">
       <div><span>Cost per drawing</span><b class="big" id="oCost">$20</b></div>
-      <div><span>Chance of any prize</span><b class="big" id="oAny">–</b></div>
+      <div><span id="oAnyLbl">Chance of any prize</span><b class="big" id="oAny">–</b></div>
     </div>
     <p id="oJack" class="mute"></p>
-    <table><thead><tr><th>Match</th><th class="r">Odds per line</th></tr></thead><tbody id="tiers"></tbody></table>
+    <table><thead><tr><th>Match</th><th class="r" id="oddsHead">Odds per line</th></tr></thead><tbody id="tiers"></tbody></table>
   </div>
   <div class="card">
-    <h2>Check your lines</h2>
+    <div id="chkBox"><h2>Check your lines</h2>
     <p class="mute sm" id="chkHelp"></p>
     <input class="num" id="win1" inputmode="numeric" autocomplete="off">
     <div class="btns" style="margin-top:10px"><button id="useLatest">Use the latest draw</button></div>
-    <div id="chkOut" style="margin-top:12px" aria-live="polite"></div>
+    <div id="chkOut" style="margin-top:12px" aria-live="polite"></div></div>
     <h2 style="margin-top:26px">Ways to improve your chances</h2>
     <ul id="tips" style="padding-left:20px;margin:0"></ul>
   </div>
@@ -242,152 +248,338 @@ table{width:100%;border-collapse:collapse;margin-top:10px}td,th{padding:7px 4px;
   <h2>Draw data</h2>
   <p id="dataNote" class="mute"></p>
   <p id="chi"></p>
-  <details><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600">Add newer results</summary>
+  <details id="addBox"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600">Add newer results</summary>
     <p class="sm mute">One drawing per line: date, then numbers, then the special ball (not for NY Lotto). Example: <code>2026-12-01 05 18 26 47 59 01</code>. New results are saved only in this browser.</p>
     <textarea id="paste" rows="5" style="width:100%;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:10px"></textarea>
     <div class="btns"><button class="pri" id="addBtn">Add results</button><button id="clrBtn">Remove added results</button></div>
     <p class="sm" id="addMsg" aria-live="polite"></p>
   </details>
-  <p class="sm mute" style="margin-top:16px">Results: New York State Open Data (data.ny.gov), the official lottery results feed. Jackpots: Powerball and Mega Millions official sites and LotteryUSA, refreshed daily. They're estimates, so check before you buy. Drawing days follow each game's regular schedule. Holidays or schedule changes may not be shown. Play only what you can afford to lose. In New York, call 1-877-8-HOPENY, or text HOPENY (467369), for free, confidential help.</p>
+  <p class="sm mute" style="margin-top:16px">Results: New York State Open Data (data.ny.gov), the official lottery results feed. Jackpots: Powerball and Mega Millions official sites and LotteryUSA, refreshed daily. They're estimates, so check before you buy. Fixed top prizes are for a $1 play unless noted. Drawing days follow each game's regular schedule. Holidays or schedule changes may not be shown. Play only what you can afford to lose. In New York, call 1-877-8-HOPENY, or text HOPENY (467369), for free, confidential help.</p>
 </div></section>
 </div>
 
 <script>
 {
 const RAW=__DATA__, UPDATED="__UPDATED__", JP=__JACKPOTS__;
+const ALL=[0,1,2,3,4,5,6];
 const G={
- pb:{name:"Powerball",hash:"powerball",k:5,n:69,sp:26,spName:"Powerball",price:2,unit:"$2 per line",days:[1,3,6],t:22*60+59},
- mm:{name:"Mega Millions",hash:"mega-millions",k:5,n:70,sp:24,spName:"Mega Ball",price:5,unit:"$5 per line (multiplier built in)",days:[2,5],t:23*60},
- lotto:{name:"NY Lotto",hash:"ny-lotto",k:6,n:59,sp:0,spName:"",price:.5,unit:"$1 for 2 lines",days:[3,6],t:20*60+15}};
+ pb:{name:"Powerball",hash:"powerball",type:"lotto",grp:"big",k:5,n:69,sp:26,spName:"Powerball",price:2,unit:"$2 per line",days:[1,3,6],times:[22*60+59]},
+ mm:{name:"Mega Millions",hash:"mega-millions",type:"lotto",grp:"big",k:5,n:70,sp:24,spName:"Mega Ball",price:5,unit:"$5 per line (multiplier built in)",days:[2,5],times:[23*60]},
+ mfl:{name:"Millionaire for Life",tab:"Millionaire",hash:"millionaire-for-life",type:"lotto",grp:"big",k:5,n:58,sp:5,spName:"Millionaire Ball",price:5,unit:"$5 per line",days:ALL,times:[23*60+15],top:"$1 million a year for life",topShort:"$1M a year"},
+ lotto:{name:"NY Lotto",hash:"ny-lotto",type:"lotto",grp:"big",k:6,n:59,sp:0,price:.5,unit:"$1 for 2 lines",days:[3,6],times:[20*60+15]},
+ take5:{name:"Take 5",hash:"take-5",type:"lotto",grp:"daily",k:5,n:39,sp:0,price:1,unit:"$1 per line",days:ALL,times:[14*60+30,22*60+30],top:"Varies",topShort:"Varies",topNote:"shared by everyone who matches all 5"},
+ pick10:{name:"Pick 10",hash:"pick-10",type:"keno",grp:"daily",k:10,n:80,drawn:20,price:1,unit:"$1 per line",days:ALL,times:[20*60+30],top:"$500,000",topShort:"$500,000"},
+ numbers:{name:"Numbers",hash:"numbers",type:"digits",grp:"daily",k:3,price:1,unit:"$1 per play (50¢ plays pay half)",days:ALL,times:[14*60+30,22*60+30],top:"$500",topShort:"$500",topNote:"straight, $1 play"},
+ win4:{name:"Win 4",hash:"win-4",type:"digits",grp:"daily",k:4,price:1,unit:"$1 per play (50¢ plays pay half)",days:ALL,times:[14*60+30,22*60+30],top:"$5,000",topShort:"$5,000",topNote:"straight, $1 play"},
+ qd:{name:"Quick Draw",hash:"quick-draw",type:"keno",grp:"daily",k:10,spots:true,n:80,drawn:20,price:1,unit:"$1 per line, per draw",every:4,top:"$100,000",topShort:"$100,000",topNote:"10 spots, $1 play",byDraws:[100,300,1000]},
+ dots:{name:"Money Dots",hash:"money-dots",type:"dots",grp:"daily",k:1,n:80,price:1,unit:"$1 per ticket (8 numbers)",every:4,top:"$50",topShort:"$50",byDraws:[100,300,1000]}};
+const GK=Object.keys(G);
+const DOTC={5:"#d9a400",10:"#7b3fb5",20:"#1f9d55",50:"#d50f2e"},DOTN={5:"yellow",10:"purple",20:"green",50:"red"};
 const PRESETS={blend:[35,30,35,0],d30:[100,0,0,0],d60:[0,100,0,0],d90:[0,0,100,0],cold:[0,0,20,80]};
-const WD=[30,60,90],COUNTS=[1,2,5,10,20,50];
+const COUNTS=[1,2,5,10,20,50];
 const $=id=>document.getElementById(id);
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const S=Object.assign({g:"pb",method:"smart",preset:"blend",w:PRESETS.blend.slice(),bday:true,odd:true,spread:true,win:90,count:{pb:10,mm:10,lotto:10}},ls.get("ln-settings")||{});
+const S=Object.assign({g:"pb",method:"smart",preset:"blend",w:PRESETS.blend.slice(),bday:true,odd:true,spread:true,win:2,spots:10,count:{}},ls.get("ln-settings")||{});
 if(!PRESETS[S.preset]&&S.preset!=="custom"){S.preset="blend";S.w=PRESETS.blend.slice()}
-let nudge=0,RAWV=0,LIVE=false,cur=null;
+if(S.win>2)S.win={30:0,60:1,90:2}[S.win]??2;
+if(!(S.spots>=1&&S.spots<=10))S.spots=10;
+GK.forEach(g=>{if(!S.count[g])S.count[g]=10});
+if(!G[S.g])S.g="pb";
+let nudge=0,RAWV=0,LIVE=false,cur=null;const DC={};
 const C=(n,r)=>{if(r<0||r>n)return 0;let x=1;for(let i=1;i<=r;i++)x=x*(n-r+i)/i;return x};
+const fact=n=>n<2?1:n*fact(n-1);
 const fmt=x=>x>=100?Math.round(x).toLocaleString():x.toFixed(x<10?2:1);
 const pad=v=>String(v).padStart(2,"0");
-function parse(str,k,sp){return str.split(";").filter(Boolean).map(s=>{const p=s.trim().split(/\s+/);const v=p.slice(1).map(Number);return{d:p[0],m:v.slice(0,k).sort((a,b)=>a-b),s:sp?v[k]:null}})}
-function draws(g){const c=G[g];const base=parse(RAW[g],c.k,c.sp);const add=ls.get("ln-add-"+g)||[];const by={};[...base,...add].forEach(r=>by[r.d]=r);return Object.values(by).sort((a,b)=>a.d<b.d?1:-1)}
+const isD=g=>G[g].type==="digits";
+const lab=(g,v)=>isD(g)?String(v):pad(v);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KK=g=>G[g].spots?S.spots:G[g].k;
+const tmin=t=>{const[h,m]=t.split(":").map(Number);return h*60+m};
+const keyOf=(d,t)=>d+"|"+(t==="m"?"1":t==="e"?"2":t?String(tmin(t)).padStart(4,"0"):"0");
+const rkey=r=>keyOf(r.d,r.t);
+const skey=s=>{const h=s.split(" ")[0].split("@");return keyOf(h[0],h[1]||"")};
+function parse(g,str){const c=G[g];return(str||"").split(";").filter(Boolean).map(s=>{const p=s.trim().split(/\s+/);const[d,t=""]=p[0].split("@");const v=p.slice(1).map(Number);
+ if(c.type==="digits")return{d,t,m:v.slice(0,c.k),s:null};
+ if(c.type==="keno")return{d,t,m:v.slice(0,c.drawn).sort((a,b)=>a-b),s:null};
+ if(c.type==="dots")return{d,t,m:[v[0]],s:v[1]||0};
+ return{d,t,m:v.slice(0,c.k).sort((a,b)=>a-b),s:c.sp?v[c.k]:null}})}
+function draws(g){if(DC[g])return DC[g];const base=parse(g,RAW[g]);const add=G[g].type==="lotto"?(ls.get("ln-add-"+g)||[]).map(r=>Object.assign({t:""},r)):[];
+ let rows=base;if(add.length){const by={};[...base,...add].forEach(r=>by[rkey(r)]=r);rows=Object.values(by).sort((a,b)=>rkey(a)<rkey(b)?1:-1)}return DC[g]=rows}
 const day=s=>{const[y,m,d]=s.split("-").map(Number);return Date.UTC(y,m-1,d)/864e5};
 const iso=dt=>dt.toISOString().slice(0,10);
 const pretty=(s,o)=>new Date(day(s)*864e5).toLocaleDateString("en-US",Object.assign({timeZone:"UTC",weekday:"short",month:"short",day:"numeric"},o||{}));
+function clock(t){const m=tmin(t)%1440,h=Math.floor(m/60);return`${(h%12)||12}:${String(m%60).padStart(2,"0")} ${h<12?"AM":"PM"}`}
+function rowWhen(r,o){let s=pretty(r.d,o);if(r.t==="m")s+=" midday";else if(r.t==="e")s+=" evening";else if(r.t)s+=" · "+clock(r.t);return s}
 function nyNow(){const o={};new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).forEach(x=>o[x.type]=x.value);return{y:+o.year,m:+o.month,d:+o.day,min:+o.hour*60+ +o.minute}}
-function sched(g){const c=G[g],n=nyNow();let next=null,prev=null;
- for(let i=0;i<9&&!next;i++){const dt=new Date(Date.UTC(n.y,n.m-1,n.d+i));if(c.days.includes(dt.getUTCDay())&&(i>0||n.min<c.t))next={s:iso(dt),i}}
- for(let i=0;i>-9&&!prev;i--){const dt=new Date(Date.UTC(n.y,n.m-1,n.d+i));if(c.days.includes(dt.getUTCDay())&&(i<0||n.min>=c.t+60))prev=iso(dt)}
- const rel=next.i===0?"tonight":next.i===1?"tomorrow":`in ${next.i} days`;return{next:next.s,rel,prev}}
+function sched(g){const c=G[g],n=nyNow(),today=iso(new Date(Date.UTC(n.y,n.m-1,n.d)));
+ if(c.every){const closed=n.min>=210&&n.min<240;return{every:true,rel:closed?"at 4:00 AM":"every 4 minutes",label:closed?"Back at 4:00 AM":"Every 4 minutes",next:today+"@"+Math.floor(n.min/60),nextDate:today,prevKey:""}}
+ const multi=c.times.length>1,tag=t=>multi?(t<15*60?"m":"e"):"";let next=null,prev=null;
+ for(let i=0;i<9&&!next;i++){const dt=new Date(Date.UTC(n.y,n.m-1,n.d+i));if(!c.days.includes(dt.getUTCDay()))continue;for(const t of c.times)if(i>0||n.min<t){next={s:iso(dt),i,t};break}}
+ for(let i=0;i>-9&&!prev;i--){const dt=new Date(Date.UTC(n.y,n.m-1,n.d+i));if(!c.days.includes(dt.getUTCDay()))continue;for(const t of[...c.times].reverse())if(i<0||n.min>=t+45){prev={s:iso(dt),t};break}}
+ const part=multi?(tag(next.t)==="m"?" midday":" evening"):"";
+ const rel=next.i===0?(next.t<17*60?"today":"tonight"):next.i===1?"tomorrow":`in ${next.i} days`;
+ return{next:next.s+"@"+tag(next.t),nextDate:next.s,rel:rel+(multi?(tag(next.t)==="m"?" at 2:30 PM":" at 10:30 PM"):""),label:pretty(next.s,{weekday:"long"})+part,part,prevKey:keyOf(prev.s,tag(prev.t))}}
+function behind(g,rows){const sd=sched(g);return!sd.every&&rows.length>0&&rkey(rows[0])<sd.prevKey}
+const money=v=>v>=1e9?"$"+(v/1e9).toFixed(2).replace(/\.?0+$/,"")+" billion":v>=1e6?"$"+(v/1e6).toFixed(1).replace(/\.0$/,"")+" million":"$"+Math.round(v).toLocaleString();
+function prize(g){const c=G[g],j=JP[g];if(j&&j.amount){const sd=sched(g),fresh=j.for>=sd.nextDate;
+  return{amt:money(j.amount),sub:fresh?`Jackpot for ${pretty(sd.nextDate,{weekday:"long"})}${j.cash?" · "+money(j.cash)+" cash":""}`:`Last known jackpot (for ${pretty(j.for)}). May have changed.`,short:fresh?money(j.amount):"",fresh}}
+ if(c.top)return{amt:c.top,sub:"Top prize"+(c.topNote?" · "+c.topNote:""),short:c.topShort||c.top,fresh:true};return null}
 function hash(s){let h=1779033703;for(const ch of s)h=Math.imul(h^ch.charCodeAt(0),3432918353),h=h<<13|h>>>19;return h>>>0}
 function rng(seed){let a=hash(seed);return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function counts(rows,n,days,sp){const last=day(rows[0].d);const c=new Array(n+1).fill(0);rows.forEach(r=>{if(last-day(r.d)<days)(sp?[r.s]:r.m).forEach(x=>c[x]++)});return c}
-function scores(rows,n,sp){const w=S.w,nm=WD.map(d=>{const c=counts(rows,n,d,sp);const m=Math.max(...c)||1;return c.map(v=>v/m)});
- const gap=new Array(n+1).fill(rows.length);rows.forEach((r,i)=>(sp?[r.s]:r.m).forEach(x=>{if(gap[x]===rows.length)gap[x]=i}));const mg=Math.max(...gap.slice(1))||1;
- const sc=[0];for(let i=1;i<=n;i++)sc.push((w[0]*nm[0][i]+w[1]*nm[1][i]+w[2]*nm[2][i]+w[3]*gap[i]/mg)/100);return sc}
-function stats(rows,c){const k=c.k,n=c.n,sums=rows.map(r=>r.m.reduce((a,b)=>a+b,0)).sort((a,b)=>a-b),q=p=>sums[Math.floor(p*(sums.length-1))];
- const mode=a=>{const m={};a.forEach(x=>m[x]=(m[x]||0)+1);return+Object.keys(m).sort((x,y)=>m[y]-m[x])[0]};
- const last=day(rows[0].d),pc={};rows.forEach(r=>{if(last-day(r.d)<90)for(let i=0;i<k;i++)for(let j=i+1;j<k;j++){const key=r.m[i]*100+r.m[j];pc[key]=(pc[key]||0)+1}});
- const pairs=Object.entries(pc).sort((a,b)=>b[1]-a[1]).map(([p])=>[Math.floor(p/100),p%100]);
- return{lo:q(.25),hi:q(.75),odd:mode(rows.map(r=>r.m.filter(v=>v%2).length)),high:mode(rows.map(r=>r.m.filter(v=>v>n/2).length)),pairs}}
+const winLbl=(g,i)=>G[g].byDraws?`last ${G[g].byDraws[i]} draws`:`last ${[30,60,90][i]} days`;
+function inWin(g,rows,i){if(!rows.length)return[];const c=G[g];if(c.byDraws)return rows.slice(0,c.byDraws[i]);const last=day(rows[0].d),D=[30,60,90][i];return rows.filter(r=>last-day(r.d)<D)}
+function tally(rows,size,get){const c=new Array(size).fill(0);for(const r of rows)for(const x of get(r))if(x>=0&&x<size)c[x]++;return c}
+function score(g,rows,size,get){const w=S.w,nm=[0,1,2].map(i=>{const c=tally(inWin(g,rows,i),size,get);const m=Math.max(...c)||1;return c.map(v=>v/m)});
+ const gap=new Array(size).fill(rows.length);rows.forEach((r,i)=>get(r).forEach(x=>{if(x>=0&&x<size&&gap[x]===rows.length)gap[x]=i}));const mg=Math.max(1,...gap);
+ return Array.from({length:size},(_,i)=>(w[0]*nm[0][i]+w[1]*nm[1][i]+w[2]*nm[2][i]+w[3]*gap[i]/mg)/100)}
+function stats(g,rows){const c=G[g],k=c.k,n=c.n;const out={lo:0,hi:1e9,odd:Math.round(k/2),high:Math.round(k/2),pairs:[]};if(!rows.length)return out;
+ if(c.type==="lotto"){const sums=rows.map(r=>r.m.reduce((a,b)=>a+b,0)).sort((a,b)=>a-b),q=p=>sums[Math.floor(p*(sums.length-1))];
+  const mode=a=>{const m={};a.forEach(x=>m[x]=(m[x]||0)+1);return+Object.keys(m).sort((x,y)=>m[y]-m[x])[0]};
+  Object.assign(out,{lo:q(.25),hi:q(.75),odd:mode(rows.map(r=>r.m.filter(v=>v%2).length)),high:mode(rows.map(r=>r.m.filter(v=>v>n/2).length))})}
+ const pc=new Map();for(const r of inWin(g,rows,c.byDraws?1:2)){const m=r.m;for(let i=0;i<m.length;i++)for(let j=i+1;j<m.length;j++){const key=m[i]*100+m[j];pc.set(key,(pc.get(key)||0)+1)}}
+ out.pairs=[...pc.entries()].sort((a,b)=>b[1]-a[1]).slice(0,60).map(([p])=>[Math.floor(p/100),p%100]);return out}
+const METHODS={lotto:["smart","hot","pairs","wheel","unpop","random"],keno:["smart","hot","pairs","wheel","random"],digits:["smart","hot","random"],dots:[]};
+function methodsFor(g){const m=METHODS[G[g].type];return KK(g)<2?m.filter(x=>x!=="pairs"&&x!=="wheel"):m}
+const curMethod=g=>methodsFor(g).includes(S.method)?S.method:"smart";
 const poolSize=(k,N)=>k+(N<=2?2:N<=5?4:N<=10?6:N<=20?9:14);
-function build(g){
- const c=G[g],rows=draws(g),k=c.k,n=c.n,N=S.count[g],M=S.method,sc=scores(rows,n,false),st=stats(rows,c),sd=sched(g);
+function build(g){const c=G[g],rows=draws(g),sd=sched(g);
+ if(c.type==="dots")return{rows,sd,lines:[],sps:[],st:{}};
+ if(c.type==="digits")return buildDigits(g,rows,sd);
+ const K=KK(g),n=c.n,N=S.count[g],M=curMethod(g),lottoT=c.type==="lotto",sc=score(g,rows,n+1,r=>r.m),st=stats(g,rows);
  const ranked=[...Array(n).keys()].map(i=>i+1).sort((a,b)=>sc[b]-sc[a]||a-b),t3=Math.floor(n/3);
  const hot=ranked.slice(0,t3),mod=ranked.slice(t3,2*t3),cold=ranked.slice(2*t3);
- const R=rng([g,sd.next,M,S.preset,S.w.join(),S.bday,S.odd,S.spread,N,nudge,RAWV].join("|"));
+ const R=rng([g,sd.next,M,S.preset,S.w.join(),S.bday,S.odd,S.spread,N,K,nudge,RAWV].join("|"));
  const samp=(arr,m)=>{const a=arr.slice(),o=[];for(let i=0;i<m&&a.length;i++)o.push(a.splice(Math.floor(R()*a.length),1)[0]);return o};
- const plan=k===6?[3,2,1]:[3,1,1],P=ranked.slice(0,Math.min(n,poolSize(k,N)));
- const lowP=ranked.filter(v=>v<=31),highP=ranked.filter(v=>v>31),top60=ranked.slice(0,Math.ceil(n*.6));
+ const plan=lottoT?(K===6?[3,2,1]:[3,1,1]):(()=>{const h=Math.ceil(K*.6),m=Math.round(K*.3);return[h,m,Math.max(0,K-h-m)]})();
+ const P=ranked.slice(0,Math.min(n,poolSize(K,N))),lowP=ranked.filter(v=>v<=31),highP=ranked.filter(v=>v>31),top60=ranked.slice(0,Math.ceil(n*.6));
+ const bdayOn=S.bday&&lottoT&&n>=50;
  const gen=t=>{switch(M){
+  case"pairs":if(K>=2&&st.pairs.length){const p=st.pairs[t%Math.max(1,Math.min(st.pairs.length,N))];return[...p,...samp(top60.filter(v=>!p.includes(v)),K-2)]}
   case"smart":case"hot":return[...samp(hot,plan[0]),...samp(mod,plan[1]),...samp(cold,plan[2])];
-  case"pairs":{const p=st.pairs[t%Math.max(1,Math.min(st.pairs.length,N))]||[];return[...p,...samp(top60.filter(v=>!p.includes(v)),k-p.length)]}
-  case"wheel":return samp(P,k);
-  case"unpop":return[...samp(lowP,1),...samp(highP,k-1)];
-  default:return samp(ranked,k)}};
- const meta=[];const past=new Set(rows.map(r=>r.m.join())),seen=new Set(),used=new Array(n+1).fill(0),cov=new Set(),out=[];
+  case"wheel":return samp(P,K);
+  case"unpop":return[...samp(lowP,1),...samp(highP,K-1)];
+  default:return samp(ranked,K)}};
+ const meta=[],past=new Set(lottoT?rows.map(r=>r.m.join()):[]),seen=new Set(),used=new Array(n+1).fill(0),cov=new Set(),out=[];
  const tries=N>20?500:N>10?900:1500,wheel=M==="wheel",rand=M==="random";
  for(let t=0;t<N;t++){let best=null;
   for(let pass=0;pass<3&&!best;pass++)for(let i=0;i<tries;i++){
-   const x=[...new Set(gen(t))].sort((a,b)=>a-b);if(x.length!==k||past.has(x.join())||seen.has(x.join()))continue;
+   const x=[...new Set(gen(t))].sort((a,b)=>a-b),key=x.join();if(x.length!==K||past.has(key)||seen.has(key))continue;
    const odd=x.filter(v=>v%2).length,high=x.filter(v=>v>31).length,sum=x.reduce((a,b)=>a+b,0);
-   if(pass<2){if(S.odd&&(odd<1||odd>k-1))continue;if(S.bday&&high<3)continue;
-    if(M==="smart"&&(sum<st.lo||sum>st.hi||Math.abs(odd-st.odd)>1||Math.abs(x.filter(v=>v>n/2).length-st.high)>1))continue;
-    if(M==="unpop"&&(new Set(x.map(v=>v%10)).size<k-1||x.filter(v=>v%5===0).length>1))continue;
-    if(pass<1){if(x.some((v,j)=>j<k-2&&x[j+2]-v===2))continue;if(S.spread&&!wheel&&new Set(x.map(v=>Math.floor(v/10))).size<Math.min(4,k-1))continue}}
+   if(pass<2){if(S.odd&&K>=3&&(odd<1||odd>K-1))continue;if(bdayOn&&high<3)continue;
+    if(M==="smart"&&lottoT&&(sum<st.lo||sum>st.hi||Math.abs(odd-st.odd)>1||Math.abs(x.filter(v=>v>n/2).length-st.high)>1))continue;
+    if(M==="unpop"&&(new Set(x.map(v=>v%10)).size<K-1||x.filter(v=>v%5===0).length>1))continue;
+    if(pass<1){if(K>=3&&x.some((v,j)=>j<K-2&&x[j+2]-v===2))continue;if(S.spread&&!wheel&&K>=4&&new Set(x.map(v=>Math.floor((v-1)/10))).size<Math.min(lottoT?4:5,K-1))continue}}
    let s=rand?R():x.reduce((a,v)=>a+sc[v],0);
-   if(wheel){let np=0;for(let a=0;a<k;a++)for(let b=a+1;b<k;b++)if(!cov.has(x[a]*100+x[b]))np++;s=np+.05*s}
+   if(wheel){let np=0;for(let a=0;a<K;a++)for(let b=a+1;b<K;b++)if(!cov.has(x[a]*100+x[b]))np++;s=np+.05*s}
    else if(S.spread){s-=.15*x.reduce((a,v)=>a+used[v],0)*(10/Math.max(10,N));for(const o of out.slice(-30)){const sh=x.filter(v=>o.includes(v)).length;s-=.5*sh*(sh-1)/2}}
    s+=R()*1e-6;if(!best||s>best.s)best={x,s}}
-  if(!best)break;meta.push(M==="pairs"?(st.pairs[t%Math.max(1,Math.min(st.pairs.length,N))]||[]).filter(v=>best.x.includes(v)):null);out.push(best.x);seen.add(best.x.join());best.x.forEach(v=>used[v]++);for(let a=0;a<k;a++)for(let b=a+1;b<k;b++)cov.add(best.x[a]*100+best.x[b])}
- let sps=[];if(c.sp){const ss=scores(rows,c.sp,true);let r2=[...Array(c.sp).keys()].map(i=>i+1).sort((a,b)=>ss[b]-ss[a]||a-b);if(rand)r2=samp(r2,c.sp);
-  for(let i=0;i<out.length;i+=c.sp){const chunk=r2.slice(0,Math.min(c.sp,out.length-i));for(let j=chunk.length-1;j>0;j--){const q=Math.floor(R()*(j+1));[chunk[j],chunk[q]]=[chunk[q],chunk[j]]}sps.push(...chunk)}}
- return{lines:out,sps,rows,st,sd,P:P.length,Pl:P,hot,mod,cold,meta,cov:cov.size,sc,r2:c.sp?[...Array(c.sp).keys()].map(i=>i+1).sort((a,b)=>scores(rows,c.sp,true)[b]-scores(rows,c.sp,true)[a]||a-b):[]}}
-const ballH=(v,cls,hit)=>`<span class="ball${cls}${hit?" hit":""}">${pad(v)}</span>`;
-
-const money=v=>v>=1e9?"$"+(v/1e9).toFixed(2).replace(/\.?0+$/,"")+" billion":v>=1e6?"$"+(v/1e6).toFixed(1).replace(/\.0$/,"")+" million":"$"+Math.round(v).toLocaleString();
-function jackpot(g){const j=JP[g],sd=sched(g);if(!j||!j.amount)return null;return{amt:money(j.amount),cash:j.cash?money(j.cash):"",fresh:j.for>=sd.next,for:j.for}}
-const VIEWS=["home",...Object.keys(G),"my"];
-function viewHash(v){return v==="home"?"home":v==="my"?"my-numbers":G[v].hash}
-function renderTabs(){$("tabs").innerHTML=VIEWS.map(v=>{const sel=v===S.view;const j=G[v]?jackpot(v):null;
- return`<a role="tab" id="tab-${v}" href="#${viewHash(v)}" aria-selected="${sel}" tabindex="${sel?0:-1}" ${G[v]?`data-c="${v}"`:""}>${v==="home"?"Home":v==="my"?"My Numbers":`<span><span class="dot"></span>${G[v].name}</span>`}<small>${v==="home"?"All results":v==="my"?(mySaved().length?mySaved().length+" saved":"Save your own"):j&&j.fresh?j.amt:"&nbsp;"}</small></a>`}).join("")}
-function renderHome(){$("home").innerHTML=Object.keys(G).map(g=>{const c=G[g],rows=draws(g),r=rows[0],sd=sched(g),j=jackpot(g),behind=r.d<sd.prev;
- return`<article class="card gcard" data-c="${g}"><div class="top"><h2><span class="dot"></span>${c.name}</h2><span class="sm mute">${pretty(r.d,{weekday:"long"})}</span></div>
- <div class="balls">${r.m.map(v=>ballH(v,"")).join("")}${c.sp?ballH(r.s," sp"):""}</div>
- ${behind?`<p class="sm mute" style="margin:4px 0 0">Results for ${pretty(sd.prev)} aren't loaded yet.</p>`:""}
- ${j?`<div class="jp">${j.amt}<small>${j.fresh?`Jackpot for ${pretty(sd.next,{weekday:"long"})}${j.cash?" · "+j.cash+" cash":""}`:`Last known jackpot (for ${pretty(j.for)}). May have changed.`}</small></div>`:""}
- <p class="nx">Next draw: <b>${pretty(sd.next,{weekday:"long"})}</b> · ${sd.rel}</p>
- <ul class="recent">${rows.slice(1,4).map(x=>`<li><span class="d">${pretty(x.d)}</span>${x.m.map(v=>ballH(v," s")).join("")}${c.sp?ballH(x.s," s sp"):""}</li>`).join("")}</ul>
- <a class="go" href="#${c.hash}">Get my ${c.name} lines</a></article>`}).join("");
+  if(!best)break;meta.push(M==="pairs"&&st.pairs.length?(st.pairs[t%Math.max(1,Math.min(st.pairs.length,N))]||[]).filter(v=>best.x.includes(v)):null);
+  out.push(best.x);seen.add(best.x.join());best.x.forEach(v=>used[v]++);for(let a=0;a<K;a++)for(let b=a+1;b<K;b++)cov.add(best.x[a]*100+best.x[b])}
+ let sps=[],r2=[];if(c.sp){const ss=score(g,rows,c.sp+1,r=>[r.s]);r2=[...Array(c.sp).keys()].map(i=>i+1).sort((a,b)=>ss[b]-ss[a]||a-b);const base=rand?samp(r2,c.sp):r2;
+  for(let i=0;i<out.length;i+=c.sp){const chunk=base.slice(0,Math.min(c.sp,out.length-i));for(let j=chunk.length-1;j>0;j--){const q=Math.floor(R()*(j+1));[chunk[j],chunk[q]]=[chunk[q],chunk[j]]}sps.push(...chunk)}}
+ return{lines:out,sps,rows,st,sd,P:P.length,Pl:P,hot,mod,cold,meta,cov:cov.size,sc,r2,K,plan,M}}
+function buildDigits(g,rows,sd){const c=G[g],k=c.k,N=S.count[g],M=curMethod(g);
+ const sc=[...Array(k)].map((_,p)=>score(g,rows,10,r=>[r.m[p]])),rk=sc.map(s=>[...Array(10).keys()].sort((a,b)=>s[b]-s[a]||a-b));
+ const R=rng([g,sd.next,M,S.preset,S.w.join(),S.spread,N,nudge,RAWV].join("|"));
+ const pickW=(p,top)=>{const o=rk[p].slice(0,top),w=o.map(d=>sc[p][d]+.05);let t=R()*w.reduce((a,b)=>a+b,0);for(let i=0;i<o.length;i++){t-=w[i];if(t<=0)return o[i]}return o[o.length-1]};
+ const gen=()=>[...Array(k)].map((_,p)=>M==="random"?Math.floor(R()*10):pickW(p,M==="hot"?3:5));
+ const out=[],seen=new Set(),boxes=new Set();
+ for(let t=0;t<N;t++){let best=null;
+  for(let pass=0;pass<3&&!best;pass++)for(let i=0;i<300;i++){const x=gen(),key=x.join("");if(seen.has(key))continue;
+   if(pass<2){if(new Set(x).size===1)continue;const df=x.slice(1).map((v,j)=>v-x[j]);if(df.every(d=>d===1)||df.every(d=>d===-1))continue}
+   if(pass<1&&S.spread&&boxes.has([...x].sort().join("")))continue;
+   const s=(M==="random"?R():x.reduce((a,v,p)=>a+sc[p][v],0))+R()*1e-6;if(!best||s>best.s)best={x,s}}
+  if(!best)break;out.push(best.x);seen.add(best.x.join(""));boxes.add([...best.x].sort().join(""))}
+ return{lines:out,sps:[],rows,sd,sc,rk,st:{},M,K:k}}
+const ballH=(v,cls,hit,g)=>`<span class="ball${cls}${hit?" hit":""}">${g&&isD(g)?v:pad(v)}</span>`;
+const dotH=(v,p)=>`<span class="md" style="background:${DOTC[p]||"#666"}" title="$${p}">${v}</span>`;
+function drawBalls(g,r,cls){const c=G[g];if(c.type==="dots")return dotH(r.m[0],r.s);return r.m.map(v=>ballH(v,cls||"",0,g)).join("")+(c.sp&&r.s?ballH(r.s,(cls||"")+" sp"):"")}
+const VIEWS=["home",...GK,"my"];
+const viewHash=v=>v==="home"?"home":v==="my"?"my-numbers":G[v].hash;
+function renderTabs(){$("tabs").innerHTML=VIEWS.map(v=>{const sel=v===S.view,p=G[v]?prize(v):null;
+ return`<a role="tab" id="tab-${v}" href="#${viewHash(v)}" aria-selected="${sel}" tabindex="${sel?0:-1}" ${G[v]?`data-c="${v}"`:""}>${v==="home"?"Home":v==="my"?"My Numbers":`<span><span class="dot"></span>${G[v].tab||G[v].name}</span>`}<small>${v==="home"?"All results":v==="my"?(mySaved().length?mySaved().length+" saved":"Save your own"):p&&p.short?p.short:"&nbsp;"}</small></a>`}).join("")}
+function homeCard(g){const c=G[g],rows=draws(g),r=rows[0],sd=sched(g),p=prize(g);
+ return`<article class="card gcard" data-c="${g}"><div class="top"><h2><span class="dot"></span>${c.name}</h2><span class="sm mute">${r?rowWhen(r,{weekday:"long"}):""}</span></div>
+ ${r?`<div class="balls">${drawBalls(g,r,c.type==="keno"?" s":"")}</div>`:`<p class="mute">Results will appear after the next data update.</p>`}
+ ${r&&c.type==="dots"?`<p class="sm mute" style="margin:2px 0 0">Money Dot ${r.m[0]} · ${DOTN[r.s]||""} · $${r.s}</p>`:""}
+ ${behind(g,rows)?`<p class="sm mute" style="margin:4px 0 0">Newer results aren't loaded yet.</p>`:""}
+ ${p?`<div class="jp">${p.amt}<small>${p.sub}</small></div>`:""}
+ <p class="nx">Next draw: <b>${sd.every?sd.label:sd.label}</b>${sd.every?"":" · "+sd.rel}</p>
+ ${rows.length>1?`<ul class="recent">${rows.slice(1,4).map(x=>`<li><span class="d">${rowWhen(x)}</span>${drawBalls(g,x," s")}</li>`).join("")}</ul>`:""}
+ <a class="go" href="#${c.hash}">${c.type==="dots"?"See Money Dots":`Get my ${c.name} ${c.type==="digits"?"plays":"lines"}`}</a></article>`}
+function renderHome(){$("homeBig").innerHTML=GK.filter(g=>G[g].grp==="big").map(homeCard).join("");$("homeDaily").innerHTML=GK.filter(g=>G[g].grp==="daily").map(homeCard).join("");
  $("homeNote").textContent=`Results from New York State Open Data. ${LIVE?"Loaded live.":"Last updated "+UPDATED+"."} Jackpots are estimates from the official game sites and LotteryUSA.`}
-function renderLatest(){const c=G[S.g],r=cur.rows[0];$("latest").innerHTML=`<span class="sm mute">Latest draw · ${pretty(r.d)}</span>${r.m.map(v=>ballH(v," s")).join("")}${c.sp?ballH(r.s," s sp"):""}`}
-
-const MY_KEY="ln-my";let MY={games:["pb"],main:[],sp:null,edit:null};
-const mySaved=()=>ls.get(MY_KEY)||[];const mySet=v=>ls.set(MY_KEY,v);
-function myRule(){const gs=MY.games;if(!gs.length)return null;if(gs.includes("lotto"))return{k:6,n:59,sp:0,spName:""};
- const n=Math.min(...gs.map(g=>G[g].n)),sp=Math.min(...gs.map(g=>G[g].sp));return{k:5,n,sp,spName:gs.length>1?"Powerball / Mega Ball":G[gs[0]].spName}}
-function myTrim(){const r=myRule();if(!r){return}MY.main=MY.main.filter(v=>v<=r.n).slice(0,r.k);if(!r.sp||MY.sp>r.sp)MY.sp=null}
+function renderLatest(){const g=S.g,r=cur.rows[0];$("latest").innerHTML=r?`<span class="sm mute">Latest draw · ${rowWhen(r)}</span>${drawBalls(g,r," s")}`:`<span class="sm mute">Results will appear after the next data update.</span>`}
+function lineTag(l,i){const g=S.g,c=G[g];
+ if(c.type==="digits"){const cnt={};l.forEach(d=>cnt[d]=(cnt[d]||0)+1);const ways=fact(l.length)/Object.values(cnt).reduce((a,v)=>a*fact(v),1);const hot=l.filter((d,p)=>cur.rk[p].slice(0,3).includes(d)).length;
+  return`${hot} of ${l.length} hot · ${ways>1?`box ${ways}-way`:"all the same digit"}`}
+ const H=new Set(cur.hot),Md=new Set(cur.mod);const h=l.filter(v=>H.has(v)).length,m=l.filter(v=>Md.has(v)).length;
+ let t=`${h} hot · ${m} mid · ${l.length-h-m} cold`;if(c.type==="lotto")t+=` · total ${l.reduce((a,b)=>a+b,0)} · ${l.filter(v=>v%2).length} odd`;
+ if(cur.M==="pairs"&&cur.meta[i]&&cur.meta[i].length===2)t=`pair ${cur.meta[i].join("–")} · `+t;return t}
+function renderDots(){const rows=cur.rows,last=rows.slice(0,12),R=rows.slice(0,1000),tot=R.length||1,cnt={};R.forEach(r=>cnt[r.s]=(cnt[r.s]||0)+1);
+ $("dotsPanel").innerHTML=`<p><b>Money Dots tickets are quick pick only.</b> The lottery terminal picks your 8 numbers, so there's nothing to choose and no way to favor numbers. Each ticket covers 8 of the 80 numbers, so about 1 in 10 tickets match the Money Dot.</p>
+ <div class="sm mute">Latest Money Dots</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px">${last.map(r=>`<span style="display:grid;justify-items:center;gap:2px">${dotH(r.m[0],r.s)}<span class="sm mute">${clock(r.t||"0:00")}</span></span>`).join("")||"<span class='mute'>No results loaded yet.</span>"}</div>
+ <div class="sm mute">Prize colors in the last ${R.length} draws</div><table><tbody>${[5,10,20,50].map(p=>`<tr><td><span class="md" style="background:${DOTC[p]};width:18px;margin-right:8px;vertical-align:middle"></span>${DOTN[p]}: $${p}</td><td class="r">${Math.round((cnt[p]||0)/tot*100)}%</td></tr>`).join("")}</tbody></table>`}
+function renderSlip(){const g=S.g,c=G[g],dots=c.type==="dots";
+ $("dotsPanel").hidden=!dots;$("linesBox").hidden=dots;$("cntBox").hidden=dots;$("spotsBox").hidden=!c.spots;$("ctlCard").hidden=dots;$("how").hidden=dots;
+ $("nxLbl").textContent=cur.sd.every?`${c.name} · drawn all day except 3:30–4:00 AM`:`${c.name} · next drawing ${cur.sd.rel}`;$("nxWhen").textContent=cur.sd.every?cur.sd.label:pretty(cur.sd.nextDate,{weekday:"long",month:"long"})+cur.sd.part;
+ const j=JP[g];$("nxJp").textContent=j&&j.amount?(j.for>=cur.sd.nextDate?`Jackpot: ${money(j.amount)}${j.cash?" (cash value "+money(j.cash)+")":""}`:`Last known jackpot: ${money(j.amount)} (for ${pretty(j.for)}). The new amount isn't loaded yet.`):c.top?`Top prize: ${c.top}${c.topNote?" ("+c.topNote+")":""}`:"";
+ if(dots){renderDots();return}
+ const N=S.count[g],hits=parseWin();
+ $("cnt").innerHTML=COUNTS.map(v=>`<button data-n="${v}" aria-pressed="${v===N}">${v}</button>`).join("");
+ if(c.spots)$("spots").innerHTML=[1,2,3,4,5,6,7,8,9,10].map(v=>`<button data-s="${v}" aria-pressed="${v===S.spots}">${v}</button>`).join("");
+ $("slip").classList.toggle("many",cur.lines.length>10&&!isD(g));
+ $("slip").innerHTML=cur.lines.map((l,i)=>{const hit=v=>hits&&(isD(g)?false:hits.m.includes(v));
+  return`<li>${l.map((v,p)=>ballH(v,"",isD(g)?hits&&hits.m[p]===v:hit(v),g)).join("")}${c.sp?`<span class="plus">+</span>${ballH(cur.sps[i]," sp",hits&&hits.s===cur.sps[i])}`:""}<span class="tag">${lineTag(l,i)}</span></li>`}).join("");
+ const nd=new Set(cur.lines.flat()).size,word=isD(g)?"play":"line";
+ $("lean").textContent=`${cur.lines.length} ${word}${cur.lines.length===1?"":"s"}`+(isD(g)?"":` · ${nd} different numbers`)+(nudge?` · set ${nudge+1}`:"")+(cur.lines.length<N?` · only ${cur.lines.length} fit these filters`:"")}
+const chips=(arr,cls)=>arr.map(v=>`<span class="chip ${cls}">${v}</span>`).join("");
+function weightText(g){const L=[winLbl(g,0),winLbl(g,1),winLbl(g,2),"how long since each one last came up"];const w=S.w.map((v,i)=>[v,L[i]]).filter(x=>x[0]>0);
+ return w.length?w.map(([v,l])=>`${l} (${v}%)`).join(", "):"nothing (all weights are 0, so every number scores the same)"}
+function renderHow(){const g=S.g,c=G[g],st=cur.st,M=cur.M,N=cur.lines.length,past=cur.rows.length,sp=c.sp;
+ if(c.type==="dots"){$("howBody").innerHTML="";return}
+ if(c.type==="digits"){const k=c.k;const steps={
+  smart:[`<li><b>Score every digit in every position.</b> Each digit 0–9 got a separate score for the 1st, 2nd${k>3?", 3rd":""} and last position, from how often it was drawn there in the ${weightText(g)}. Top digits now: ${cur.rk.map((r,p)=>`position ${p+1}: ${chips(r.slice(0,3),"ch-h")}`).join(" · ")}</li>`,
+   `<li><b>Pick each position.</b> Each position takes one of its top 5 digits, chosen at random but weighted toward the higher scores.</li>`],
+  hot:[`<li><b>Score every digit in every position</b> from the ${weightText(g)}.</li>`,`<li><b>Use only the top 3 digits</b> in each position: ${cur.rk.map((r,p)=>`position ${p+1}: ${chips(r.slice(0,3),"ch-h")}`).join(" · ")}</li>`],
+  random:[`<li><b>Pick each digit at random</b> from 0–9. No history is used.</li>`]};
+  $("howBody").innerHTML=`<p class="sm mute" style="margin:0">Method: <b>${$("method").selectedOptions[0].textContent}</b>.</p><ol>${steps[M].join("")}
+  <li><b>Apply the filters.</b> No play with all the same digit (like ${"7".repeat(k)}) or a straight run (like ${[1,2,3,4].slice(0,k).join("")}), since many people play those.${S.spread?" Plays also avoid repeating the same digits in another order.":""}</li>
+  <li><b>Play type.</b> Straight wins only in exact order. Box wins in any order but pays less. Each play's tag shows its box type.</li></ol><p class="sm mute">The truth: every play has the same chance. Straight odds are always 1 in ${(10**k).toLocaleString()}.</p>`;return}
+ const K=cur.K,keno=c.type==="keno",kenoMix=`${cur.plan[0]} hot, ${cur.plan[1]} mid${cur.plan[2]?" and "+cur.plan[2]+" cold":""}`;
+ const mixTxt=keno?kenoMix:K===6?"3 hot, 2 mid and 1 cold":"3 hot, 1 mid and 1 cold";
+ const score=`<li><b>Score every number.</b> Each number from 1 to ${c.n} got a score from how often it was drawn in the ${weightText(g)}${keno?" (20 numbers are drawn each time)":""}. They were then split into thirds. Hot: ${chips(cur.hot.slice(0,12),"ch-h")}${cur.hot.length>12?" …":""} Mid: ${chips(cur.mod.slice(0,8),"ch-m")} … Cold: ${chips(cur.cold.slice(-8),"ch-c")} …</li>`;
+ const filt=`<li><b>Apply the filters.</b> ${[S.bday&&c.type==="lotto"&&c.n>=50?"At least 3 numbers above 31":"",S.odd&&K>=3?"a mix of odd and even":"",K>=3?"no three numbers in a row":"",keno&&K>=4&&S.spread?"spread across the rows of the 80-number board":"",c.type==="lotto"?"no line that has already won a past drawing":""].filter(Boolean).join(", ")||"None for this many spots"}.</li>`;
+ const pickBest=`<li><b>Pick the best line.</b> For each line, up to 1,500 candidates were made. The app kept the one with the highest total score${S.spread?" that shares the fewest numbers with lines already chosen":""}. The set stays the same until the next drawing. <i>New set</i> makes another one.</li>`;
+ const spS=sp?`<li><b>Pick the ${c.spName}.</b> The ${c.spName}s were scored the same way. Your lines get the top ones, one per line, with no repeats until all ${c.sp} are used${M==="random"?" (shuffled at random for this method)":""}. Top ${c.spName}s: ${chips(cur.r2.slice(0,Math.min(6,c.sp)),"ch-h")}</li>`:"";
+ const steps={
+ smart:[score,`<li><b>Build each line from ${mixTxt} numbers.</b> This leans on the most common numbers but still mixes in others.</li>`,
+  c.type==="lotto"?`<li><b>Match past winning patterns.</b> Using all ${past} loaded drawings, a line is kept only if its numbers add up to between ${st.lo} and ${st.hi} (half of all past winning lines did), it has ${st.odd-1}–${st.odd+1} odd numbers (past winners most often had ${st.odd}), and it has ${st.high-1}–${st.high+1} numbers in the upper half (most often ${st.high}).</li>`:"",filt,pickBest,spS],
+ hot:[score,`<li><b>Build each line from ${mixTxt} numbers.</b></li>`,filt,pickBest,spS],
+ pairs:[score,`<li><b>Find the common pairs.</b> These pairs came up together most often in the ${winLbl(g,c.byDraws?1:2)}: ${st.pairs.slice(0,6).map(p=>`<span class="chip ch-h">${p.join("–")}</span>`).join(" ")}</li>`,
+  `<li><b>Build around a pair.</b> Line 1 starts with the top pair, line 2 with the second, and so on. The other ${K-2} numbers come from the top 60% of the scores.</li>`,filt,pickBest,spS],
+ wheel:[score,`<li><b>Pick your pool.</b> Your top ${cur.P} numbers make the pool. It grows when you ask for more lines: ${chips(cur.Pl,"ch-h")}</li>`,
+  `<li><b>Wheel them.</b> Each line takes ${K} numbers from the pool. Each new line covers as many not-yet-used pairs of pool numbers as it can. Your ${N} line${N===1?"":"s"} cover ${cur.cov} of the pool's ${C(cur.P,2)} possible pairs.</li>`,filt,spS],
+ unpop:[score,`<li><b>Lean on numbers few people pick.</b> Many players choose birthdays (1–31), so each line has just 1 number from 1–31 and ${K-1} from 32–${c.n}, all ranked by score.</li>`,
+  `<li><b>Avoid human patterns.</b> No two numbers end in the same digit, and at most one is a multiple of 5.</li>`,filt,pickBest,spS],
+ random:[`<li><b>Draw at random.</b> Each candidate line is ${K} random numbers from 1 to ${c.n}. No history is used.</li>`,filt,`<li><b>Spread them out.</b> The app kept the random candidate that shares the fewest numbers with lines already chosen.</li>`,spS]};
+ $("howBody").innerHTML=`<p class="sm mute" style="margin:0">Method: <b>${$("method").selectedOptions[0].textContent}</b>. The tag on each line shows how many hot, mid and cold numbers it has${c.type==="lotto"?", its total, and how many odd numbers it has":""}.</p><ol>${steps[M].join("")}</ol><p class="sm mute">The truth: every line has the same chance of winning. These steps change which numbers you play, not your odds.</p>`}
+function renderDesc(){const g=S.g,c=G[g],st=cur.st,ok=methodsFor(g);
+ [...$("method").options].forEach(o=>{o.hidden=o.disabled=!ok.includes(o.value)});$("method").value=curMethod(g);
+ const D={smart:c.type==="digits"?"Each position leans toward the digits drawn there most often, skipping triples and straight runs.":c.type==="keno"?"Mostly the most common numbers from your look-back window, with a few mid and cold ones, spread across the board.":`The most common numbers from your look-back window, kept to the patterns most past draws had: totals between ${st.lo} and ${st.hi}, about ${st.odd} odd numbers, and ${st.high} in the upper half.`,
+  hot:c.type==="digits"?"Only the top 3 digits in each position.":"Only the most common numbers from your look-back window, with no pattern rules.",
+  pairs:"Each line is built around a pair of numbers that came up together often.",
+  wheel:`Your top ${cur.P||""} numbers are spread across your lines so the most pairs are covered.`,
+  unpop:"Mostly numbers above 31, with no patterns or repeated endings. Same odds, but a top prize is less likely to be shared.",
+  random:"Random picks, just spread out. Statistically as good as any other method."};$("mdesc").textContent=D[curMethod(g)]||"";
+ $("opBlend").textContent=`Blend of the ${winLbl(g,0)}, ${winLbl(g,1).replace("last ","")} and ${winLbl(g,2).replace("last ","")}`;[0,1,2].forEach(i=>$("opW"+i).textContent=`The ${winLbl(g,i)} only`);
+ $("fBdayRow").hidden=!(c.type==="lotto"&&c.n>=50);$("fOdd").parentElement.hidden=c.type==="digits";
+ $("fSpread").nextElementSibling.textContent=c.type==="digits"?"Don't repeat the same digits in another order":"Spread numbers across lines"}
+function renderHeat(){const g=S.g,c=G[g],rows=inWin(g,cur.rows,S.win);
+ $("win").innerHTML=[0,1,2].map(i=>`<button data-w="${i}" aria-pressed="${i===S.win}">${winLbl(g,i).replace("last ","")}</button>`).join("");
+ const cell=(v,n,mx,pk)=>{const a=n/(mx||1),inv=a>.55;return`<div class="cell${pk?" pick":""}" style="background:color-mix(in srgb,var(--g) ${Math.round(a*85)}%,transparent);${inv?"color:var(--gi)":""}"><b>${v}</b><span style="${inv?"color:inherit;opacity:.85":""}">${n}×</span></div>`};
+ $("spTitle").hidden=$("heatSp").hidden=true;
+ if(c.type==="digits"){$("heatTitle").textContent="How often each digit came up, by position";
+  $("heat").innerHTML=[...Array(c.k)].map((_,p)=>{const cn=tally(rows,10,r=>[r.m[p]]),mx=Math.max(...cn),pk=new Set(cur.lines.map(l=>l[p]));return`<div class="sm mute" style="grid-column:1/-1;margin-top:${p?8:0}px">Position ${p+1}</div>`+cn.map((n,d)=>cell(d,n,mx,pk.has(d))).join("")}).join("")}
+ else{const dots=c.type==="dots";$("heatTitle").textContent=dots?"How often each number was the Money Dot":"How often each number came up";
+  const cn=tally(rows,c.n+1,r=>r.m),mx=Math.max(...cn),pk=new Set(cur.lines.flat());$("heat").innerHTML=Array.from({length:c.n},(_,i)=>cell(i+1,cn[i+1],mx,pk.has(i+1))).join("");
+  if(c.sp){$("spTitle").hidden=$("heatSp").hidden=false;$("spTitle").textContent=c.spName;const cs=tally(rows,c.sp+1,r=>[r.s]),ms=Math.max(...cs),ps=new Set(cur.sps);$("heatSp").innerHTML=Array.from({length:c.sp},(_,i)=>cell(i+1,cs[i+1],ms,ps.has(i+1))).join("")}}
+ $("heatNote").textContent=rows.length?`${rows.length} drawings in the ${winLbl(g,S.win)}, up to ${rowWhen(cur.rows[0],{year:"numeric"})}`:"No results loaded yet."}
+function tiers(g){const c=G[g],K=KK(g);
+ if(c.type==="lotto"){const T=C(c.n,c.k);
+  if(c.sp){const t=(g==="mfl"?[[5,1],[5,0],[4,1],[4,0],[3,1],[3,0],[2,1],[2,0],[1,1]]:[[5,1],[5,0],[4,1],[4,0],[3,1],[3,0],[2,1],[1,1],[0,1]]).map(([m,s])=>{const p=C(5,m)*C(c.n-5,5-m)/T*(s?1/c.sp:(c.sp-1)/c.sp);return[m===0?c.spName+" only":`${m} number${m>1?"s":""}${s?" + "+c.spName:""}`,1/p]});return{t,any:t.reduce((a,[,o])=>a+1/o,0)}}
+  if(c.k===6){const t=[["6 numbers",1],["5 + bonus",6],["5 numbers",6*52],["4 numbers",C(6,4)*C(53,2)],["3 numbers",C(6,3)*C(53,3)]].map(([a,b])=>[a,T/b]);return{t,any:t.reduce((a,[,o])=>a+1/o,0)}}
+  const t=[5,4,3,2].map(m=>[m===2?"2 numbers (free play)":`${m} numbers`,T/(C(5,m)*C(c.n-5,5-m))]);return{t,any:t.reduce((a,[,o])=>a+1/o,0)}}
+ if(c.type==="keno"){const P=m=>C(20,m)*C(60,K-m)/C(80,K);
+  if(!c.spots){const t=[10,9,8,7,6,0].map(m=>[`${m} of 10`,1/P(m)]);return{t,any:t.reduce((a,[,o])=>a+1/o,0)}}
+  return{t:[...Array(K+1).keys()].reverse().map(m=>[`${m} of ${K}`,1/P(m)]),any:null,note:"Which matches pay depends on how many spots you play. See the NY Lottery's Quick Draw prize chart."}}
+ if(c.type==="digits"){const T=10**c.k;const t=c.k===3?[["Straight (exact order)",T],["Box, all different (6-way)",T/6],["Box, one pair (3-way)",T/3]]:[["Straight (exact order)",T],["Box, all different (24-way)",T/24],["Box, one pair (12-way)",T/12],["Box, two pairs (6-way)",T/6],["Box, three alike (4-way)",T/4]];
+  return{t,any:1/T,anyLbl:"Chance of a straight win",note:"Box odds apply to a play with that kind of digit pattern."}}
+ return{t:[["Money Dot matches one of your 8 numbers",10]],any:.1,anyLbl:"Chance of a winning ticket"}}
+function renderOdds(){const g=S.g,c=G[g],N=Math.max(1,Math.min(100000,Math.floor(+$("lines").value||1))),T=tiers(g);
+ $("linesLbl").textContent=c.type==="dots"?"Tickets per draw":c.type==="digits"?"Plays per drawing":c.every?"Lines per draw":"Lines per drawing";
+ $("oCost").textContent="$"+(g==="lotto"?Math.ceil(N/2):N*c.price).toLocaleString();
+ $("oAnyLbl").textContent=T.anyLbl||"Chance of any prize";
+ if(T.any==null)$("oAny").textContent="—";else{const any=1-Math.pow(1-T.any,N);$("oAny").textContent=any>.995?">99%":(any*100).toFixed(any<.1?1:0)+"%"}
+ const top=T.t[0];$("oJack").textContent=c.type==="dots"?`${c.unit}. Each ticket has about a 1 in 10 chance to win, and the Money Dot's color sets the prize.`:`${c.unit}. ${top[0]}: 1 in ${fmt(top[1]/N)} with ${N.toLocaleString()} ${c.type==="dots"?"ticket":c.type==="digits"?"play":"line"}${N>1?"s":""}.`+(T.any!=null&&c.type!=="digits"&&c.type!=="dots"?` Any prize: 1 in ${fmt(1/T.any)} per line.`:"")+(T.note?" "+T.note:"");
+ $("tiers").innerHTML=T.t.map(([a,o])=>`<tr><td>${a}</td><td class="r">1 in ${fmt(o)}</td></tr>`).join("")}
+function parseWin(){const g=S.g,c=G[g],raw=$("win1").value;if(c.type==="digits"){const d=(raw.match(/\d/g)||[]).map(Number);return d.length>=c.k?{m:d.slice(0,c.k),s:null}:null}
+ const v=(raw.match(/\d+/g)||[]).map(Number);if(c.type==="keno")return v.length>=20?{m:v.slice(0,20),s:null}:null;if(v.length<c.k)return null;return{m:v.slice(0,c.k),s:c.sp?v[c.k]:null}}
+function renderCheck(){const g=S.g,c=G[g],w=parseWin();$("chkBox").hidden=c.type==="dots";if(c.type==="dots")return;
+ $("chkHelp").textContent=c.type==="digits"?`Type the ${c.k} winning digits in order.`:c.type==="keno"?"Type all 20 winning numbers, separated by spaces.":c.sp?`Type the 5 winning numbers, then the ${c.spName}, separated by spaces.`:`Type the ${c.k} winning numbers, separated by spaces.`;
+ $("win1").placeholder=c.type==="digits"?"e.g. "+"7264".slice(0,c.k):c.type==="keno"?"20 numbers":c.sp?"e.g. 05 18 26 47 59 01":"e.g. "+[3,11,24,30,47,52].slice(0,c.k).map(pad).join(" ");
+ if(!w){$("chkOut").textContent="";return}
+ let html="";
+ if(c.type==="digits"){const sw=[...w.m].sort().join("");cur.lines.forEach((l,i)=>{if(l.join("")===w.m.join(""))html+=`<div>Play ${i+1}: <b>straight win</b></div>`;else if([...l].sort().join("")===sw)html+=`<div>Play ${i+1}: <b>box win</b></div>`});
+  $("chkOut").innerHTML=html?html+`<p class="sm mute">Your play type decides the prize. Confirm with the NY Lottery.</p>`:"<p class='mute'>No straight or box matches.</p>";return}
+ const mine=mySaved().filter(e=>e.games.includes(g)).map(e=>({n:e.name,m:e.m.filter(v=>w.m.includes(v)).length,s:!!(c.sp&&e.s===w.s)}));
+ if(c.type==="keno"){const K=cur.K;const res=cur.lines.map((l,i)=>({i,m:l.filter(v=>w.m.includes(v)).length})).sort((a,b)=>b.m-a.m).slice(0,10);
+  html=mine.map(r=>`<div>${esc(r.n)}: <b>${r.m} of 10</b></div>`).join("")+res.map(r=>`<div>Line ${r.i+1}: <b>${r.m} of ${K}</b></div>`).join("");
+  $("chkOut").innerHTML=html+`<p class="sm mute">Matching balls are circled in green. ${g==="pick10"?"Pick 10 pays for 6 or more matches, and for 0 matches.":"Prizes depend on your spots."} Confirm with the NY Lottery.</p>`;return}
+ const res=cur.lines.map((l,i)=>({i,m:l.filter(v=>w.m.includes(v)).length,s:!!(c.sp&&cur.sps[i]===w.s)})).filter(r=>r.m>=(g==="take5"?2:3)||r.s);
+ html=mine.filter(r=>r.m>=2||r.s).map(r=>`<div>${esc(r.n)}: <b>${r.m} number${r.m===1?"":"s"}${r.s?" + "+c.spName:""}</b></div>`).join("")+res.map(r=>`<div>Line ${r.i+1}: <b>${r.m} number${r.m===1?"":"s"}${r.s?" + "+c.spName:""}</b></div>`).join("");
+ $("chkOut").innerHTML=html?html+`<p class="sm mute">Matching balls are circled in green. Confirm any prize with the NY Lottery.</p>`:"<p class='mute'>No prize matches on these lines.</p>"}
+function chi(g,rows){const c=G[g];if(!rows.length)return null;let x=0,df=0;const add=(cn,per,cells,off)=>{const e=rows.length*per/cells,f=(cells-1)/(cells*(1-per/cells));for(let i=off;i<off+cells;i++)x+=f*(cn[i]-e)**2/e;df+=cells-1};
+ if(c.type==="digits")for(let p=0;p<c.k;p++)add(tally(rows,10,r=>[r.m[p]]),1,10,0);
+ else add(tally(rows,c.n+1,r=>r.m),c.type==="keno"?20:c.type==="dots"?1:c.k,c.n,1);
+ return{x,df,z:(Math.cbrt(x/df)-(1-2/(9*df)))/Math.sqrt(2/(9*df))}}
+function renderData(){const g=S.g,c=G[g],rows=cur.rows,add=(ls.get("ln-add-"+g)||[]).length;$("addBox").hidden=c.type!=="lotto";
+ $("dataNote").textContent=rows.length?`${rows.length} ${c.name} drawings loaded, ${rowWhen(rows[rows.length-1],{year:"numeric"})} to ${rowWhen(rows[0],{year:"numeric"})}${add&&c.type==="lotto"?` (including ${add} you added)`:""}. ${LIVE?"Loaded live from data.ny.gov.":"Built-in data last updated "+UPDATED+"."}`:`No ${c.name} results are loaded yet. They'll appear after the next data update.`;
+ const r=chi(g,rows);$("chi").innerHTML=r?`Randomness check: chi-square ${r.x.toFixed(1)} on ${r.df} degrees of freedom (z = ${r.z.toFixed(2)}). ${Math.abs(r.z)<2?"<b>This is what pure chance looks like.</b> No number is truly hot or cold.":"<b>This is outside the usual range for pure chance.</b> Recheck the data before reading anything into it."}`:""}
+const TIPS={pb:["Matching just the Powerball wins $4. About 1 in 25 lines wins something.","Power Play (an extra $1) multiplies the non-jackpot prizes."],
+ mm:["About 1 in 23 lines wins something, and the multiplier is built into the $5 ticket.","Each line costs 2.5 times a Powerball line, so the same budget buys fewer lines."],
+ mfl:["Two prizes pay for life: $1 million a year for all 5 plus the Millionaire Ball, and $100,000 a year for all 5.","It's drawn every night, and the Millionaire Ball only goes up to 5, so it's matched often."],
+ lotto:["The jackpot odds are about 6 times better than Powerball or Mega Millions.","At $1 for 2 lines, it gives the most jackpot chances per dollar of the jackpot games."],
+ take5:["It's drawn twice a day, and its top prize odds are the best of any NY game with 5 numbers.","If nobody matches all 5, the top prize rolls down to the next prize level. Matching 2 wins a free play."],
+ pick10:["20 numbers are drawn and you pick 10, so you match some numbers on almost every line.","Matching none of your 10 also wins a prize."],
+ numbers:["Straight pays the most. Box wins in any order but pays less.","Digits can repeat, and each position is drawn separately."],
+ win4:["Straight pays the most. Box wins in any order but pays less.","Digits can repeat, and each position is drawn separately."],
+ qd:["It's drawn every 4 minutes, so it's easy to spend fast. Set a limit first.","Fewer spots means fewer numbers to hit but smaller prizes."],
+ dots:["It's quick pick only, so no strategy can choose better numbers.","About 1 in 10 tickets match the Money Dot, and the dot's color sets the prize."]};
+const COMMON=["Play more lines in the same drawing. It's the only thing that changes your odds.","Join a lottery pool to buy more lines, and put the split in writing.","Check every ticket. Small prizes often go unclaimed.","Set a fixed budget. Over time, every game pays back less than you spend."];
+function renderSliders(){const g=S.g;const L=[winLbl(g,0),winLbl(g,1),winLbl(g,2),"Overdue"].map(s=>s[0].toUpperCase()+s.slice(1));$("sliders").innerHTML=L.map((l,i)=>`<div class="rng"><label for="w${i}" style="margin:0;font-weight:400">${l}</label><input type="range" id="w${i}" min="0" max="100" step="5" value="${S.w[i]}"><output id="o${i}">${S.w[i]}%</output></div>`).join("");
+ L.forEach((_,i)=>$("w"+i).addEventListener("input",e=>{S.w[i]=+e.target.value;$("o"+i).textContent=S.w[i]+"%";S.preset="custom";$("preset").value="custom";refresh()}))}
+/* ---------- My Numbers ---------- */
+const MY_KEY="ln-my",MYG=["pb","mm","mfl","lotto","take5","pick10"];let MY={games:["pb"],main:[],sp:null,edit:null};
+const mySaved=()=>(ls.get(MY_KEY)||[]).filter(e=>e.games&&e.games.every(g=>G[g]));const mySet=v=>ls.set(MY_KEY,v);
+const grpOf=g=>G[g].type+G[g].k,grpDesc=g=>G[g].type==="keno"?"10 numbers from 1–80":`${G[g].k} numbers`;
+function myRule(){const gs=MY.games;if(!gs.length)return null;const k=G[gs[0]].k,n=Math.min(...gs.map(g=>G[g].n)),spg=gs.filter(g=>G[g].sp),sp=spg.length?Math.min(...spg.map(g=>G[g].sp)):0;
+ return{k,n,sp,spName:spg.length===1?G[spg[0]].spName:"bonus ball",spg,noSp:gs.filter(g=>!G[g].sp)}}
+function myTrim(){const r=myRule();if(!r)return;MY.main=MY.main.filter(v=>v<=r.n).slice(0,r.k);if(!r.sp||MY.sp>r.sp)MY.sp=null}
 const reduce=()=>!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
 function fly(fromEl,toEl,html,done){if(!fromEl||!toEl||reduce()||!Element.prototype.animate){done();return}const a=fromEl.getBoundingClientRect(),b=toEl.getBoundingClientRect();
  const c=document.createElement("span");c.className="flyball";c.innerHTML=html;Object.assign(c.style,{left:a.left+"px",top:a.top+"px",width:a.width+"px",height:a.height+"px"});document.body.appendChild(c);
- const anim=c.animate([{transform:"translate(0,0) scale(1)"},{transform:`translate(${b.left-a.left}px,${b.top-a.top}px) scale(${b.width/a.width})`}],{duration:380,easing:"cubic-bezier(.3,.7,.3,1)"});
- anim.onfinish=()=>{c.remove();done()}}
-function renderMy(arrive){const r=myRule();const box=$("myView");
- document.querySelectorAll("#myGames input").forEach(i=>i.checked=MY.games.includes(i.value));
- if(!r){$("myRule").textContent="Choose at least one game.";$("tray").innerHTML="";$("bgMain").innerHTML="";$("bgSp").innerHTML="";$("spHead").hidden=true;$("mySave").disabled=true;renderMyList();return}
- const gc=MY.games.length===1?MY.games[0]:"pb";box.dataset.c=gc;
- $("myRule").textContent=r.sp?`Pick ${r.k} numbers from 1–${r.n} and 1 ${r.spName} from 1–${r.sp}.`+(MY.games.length>1?" These ranges work for both games.":""):`Pick 6 numbers from 1–59.`;
- const slots=[...Array(r.k).keys()].map(i=>{const v=MY.main[i];return`<span class="slot${arrive&&arrive.t==="m"&&arrive.v===v?" arriving":""}" data-i="${i}">${v?`<button class="ball" data-rm="${v}" aria-label="Remove ${v}">${pad(v)}</button>`:""}</span>`}).join("");
- const spSlot=r.sp?`<span class="plus">+</span><span class="slot${arrive&&arrive.t==="s"?" arriving":""}" id="spSlot">${MY.sp?`<button class="ball sp" data-rms="1" aria-label="Remove ${r.spName} ${MY.sp}">${pad(MY.sp)}</button>`:""}</span>`:"";
- $("tray").innerHTML=slots+spSlot;
- const full=MY.main.length>=r.k;
- $("mainHead").textContent=`Numbers (${MY.main.length} of ${r.k})`;
+ const anim=c.animate([{transform:"translate(0,0) scale(1)"},{transform:`translate(${b.left-a.left}px,${b.top-a.top}px) scale(${b.width/a.width})`}],{duration:380,easing:"cubic-bezier(.3,.7,.3,1)"});anim.onfinish=()=>{c.remove();done()}}
+function renderMy(arrive){const r=myRule(),box=$("myView");
+ $("myGames").innerHTML=MYG.map(g=>`<label data-c="${g}"><input type="checkbox" value="${g}"${MY.games.includes(g)?" checked":""}><span class="dot"></span>${G[g].name}</label>`).join("");
+ if(!r){$("myRule").textContent="Choose at least one game.";["tray","bgMain","bgSp"].forEach(id=>$(id).innerHTML="");$("spHead").hidden=true;$("mySave").disabled=true;renderMyList();return}
+ box.dataset.c=MY.games.length===1?MY.games[0]:(r.spg[0]||MY.games[0]);
+ $("myRule").textContent=`Pick ${r.k} numbers from 1–${r.n}`+(r.sp?` and 1 ${r.spName} from 1–${r.sp}.`:".")+(MY.games.length>1?" These ranges work for every game you checked.":"")+(r.sp&&r.noSp.length?` The ${r.spName} doesn't apply to ${r.noSp.map(g=>G[g].name).join(" or ")}.`:"");
+ $("tray").innerHTML=[...Array(r.k).keys()].map(i=>{const v=MY.main[i];return`<span class="slot${arrive&&arrive.t==="m"&&arrive.v===v?" arriving":""}" data-i="${i}">${v?`<button class="ball" data-rm="${v}" aria-label="Remove ${v}">${pad(v)}</button>`:""}</span>`}).join("")
+  +(r.sp?`<span class="plus">+</span><span class="slot${arrive&&arrive.t==="s"?" arriving":""}" id="spSlot">${MY.sp?`<button class="ball sp" data-rms="1" aria-label="Remove ${r.spName} ${MY.sp}">${pad(MY.sp)}</button>`:""}</span>`:"");
+ const full=MY.main.length>=r.k;$("mainHead").textContent=`Numbers (${MY.main.length} of ${r.k})`;
  $("bgMain").innerHTML=Array.from({length:r.n},(_,i)=>{const v=i+1,u=MY.main.includes(v);return`<button class="ball${u?" used":full?" full":""}" data-v="${v}" aria-pressed="${u}">${v}</button>`}).join("");
  $("spHead").hidden=!r.sp;$("spHead").textContent=r.sp?`${r.spName} (${MY.sp?1:0} of 1)`:"";
  $("bgSp").innerHTML=r.sp?Array.from({length:r.sp},(_,i)=>{const v=i+1,u=MY.sp===v;return`<button class="ball sp${u?" used":MY.sp?" full":""}" data-s="${v}" aria-pressed="${u}">${v}</button>`}).join(""):"";
- $("mySave").disabled=!(MY.main.length===r.k&&(!r.sp||MY.sp));$("mySave").textContent=MY.edit?"Save changes":"Save to my list";
- renderMyList()}
-function myMatches(e){return e.games.map(g=>{const c=G[g],rows=draws(g);if(!rows.length)return"";const r=rows[0];const m=e.m.filter(v=>r.m.includes(v)).length,s=c.sp&&e.s===r.s;
- return`<div class="mres">${c.name} ${pretty(r.d)}: <b>${m} number${m===1?"":"s"}${s?" + "+c.spName:""}</b>${m>=3||s?" · could be a prize, check your ticket":""}</div>`}).join("")}
+ $("mySave").disabled=!(MY.main.length===r.k&&(!r.sp||MY.sp));$("mySave").textContent=MY.edit?"Save changes":"Save to my list";renderMyList()}
+function myMatches(e){return e.games.map(g=>{const c=G[g],rows=draws(g);if(!rows.length)return"";const r=rows[0],m=e.m.filter(v=>r.m.includes(v)).length,s=!!(c.sp&&e.s===r.s);
+ const win=c.type==="keno"?(m>=6||m===0):(m>=(g==="take5"?2:3)||s);
+ return`<div class="mres">${c.name} ${rowWhen(r)}: <b>${c.type==="keno"?m+" of 10":`${m} number${m===1?"":"s"}${s?" + "+c.spName:""}`}</b>${win?" · could be a prize, check your ticket":""}</div>`}).join("")}
 function renderMyList(){const L=mySaved();$("myCount").textContent=L.length?`${L.length} saved set${L.length===1?"":"s"}`:"No saved sets yet. Pick numbers on the left and press Save.";
  $("myList").innerHTML=L.map(e=>`<li><div class="hd2"><strong>${esc(e.name)}</strong><span class="acts"><button data-ed="${e.id}">Edit</button><button data-del="${e.id}">Delete</button></span></div>
  <div>${e.games.map(g=>`<span class="gtag" data-c="${g}"><span class="dot"></span>${G[g].name}</span>`).join("")}</div>
- <div class="row" data-c="${e.games.length===1?e.games[0]:"pb"}">${e.m.map(v=>ballH(v," s")).join("")}${e.s?ballH(e.s," s sp"):""}</div>${myMatches(e)}</li>`).join("");
- $("myCopy").hidden=!L.length}
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ <div class="row" data-c="${e.games.find(g=>G[g].sp)||e.games[0]}">${e.m.map(v=>ballH(v," s")).join("")}${e.s?ballH(e.s," s sp"):""}</div>${myMatches(e)}</li>`).join("");$("myCopy").hidden=!L.length}
 function renderMine(){const g=S.g,c=G[g],L=mySaved().filter(e=>e.games.includes(g));
- $("mine").innerHTML=L.length?`<div class="how"><strong>Your lucky numbers</strong>${L.map(e=>`<div class="row" style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:8px 0 0"><span class="sm mute" style="width:100%">${esc(e.name)}</span>${e.m.map(v=>ballH(v," s")).join("")}${c.sp&&e.s?ballH(e.s," s sp"):""}</div>`).join("")}<p class="sm mute" style="margin:6px 0 0"><a href="#my-numbers">Edit my numbers</a></p></div>`:""}
+ $("mine").innerHTML=L.length?`<div class="how"><strong>Your lucky numbers</strong>${L.map(e=>`<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:8px 0 0"><span class="sm mute" style="width:100%">${esc(e.name)}</span>${e.m.map(v=>ballH(v," s")).join("")}${c.sp&&e.s?ballH(e.s," s sp"):""}</div>`).join("")}<p class="sm mute" style="margin:6px 0 0"><a href="#my-numbers">Edit my numbers</a></p></div>`:""}
 let myUndo=null;
-$("myGames").addEventListener("change",e=>{const v=e.target.value,on=e.target.checked;let gs=MY.games.filter(x=>x!==v);let msg="";
- if(on){if(v==="lotto"&&gs.some(x=>x!=="lotto")){gs=[];msg="NY Lotto uses 6 numbers, so it gets its own set. Powerball and Mega Millions were unchecked."}
-  else if(v!=="lotto"&&gs.includes("lotto")){gs=gs.filter(x=>x!=="lotto");msg="NY Lotto uses 6 numbers, so it can't share a set with Powerball or Mega Millions. It was unchecked."}gs.push(v)}
+$("myGames").addEventListener("change",e=>{const v=e.target.value,on=e.target.checked;let gs=MY.games.filter(x=>x!==v),msg="";
+ if(on){if(gs.some(x=>grpOf(x)!==grpOf(v))){gs=[];msg=`${G[v].name} uses ${grpDesc(v)}, so it gets its own set. The other games were unchecked.`}gs.push(v)}
  MY.games=gs;myTrim();$("myMsg").textContent=msg;renderMy()});
 $("bgMain").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;const v=+b.dataset.v,r=myRule();
  if(MY.main.includes(v)){MY.main=MY.main.filter(x=>x!==v);renderMy();return}
  if(MY.main.length>=r.k){$("myMsg").textContent=`You've picked all ${r.k}. Tap a number in the tray to swap it out.`;return}
  $("myMsg").textContent="";MY.main.push(v);const idx=MY.main.length-1;renderMy({t:"m",v});
- const slot=document.querySelector(`#tray .slot[data-i="${idx}"]`),nb=document.querySelector(`#bgMain button[data-v="${v}"]`);
- fly(nb,slot,`<span class="ball" style="width:100%">${pad(v)}</span>`,()=>slot&&slot.classList.remove("arriving"))});
+ const slot=document.querySelector(`#tray .slot[data-i="${idx}"]`),nb=document.querySelector(`#bgMain button[data-v="${v}"]`);fly(nb,slot,`<span class="ball" style="width:100%">${pad(v)}</span>`,()=>slot&&slot.classList.remove("arriving"))});
 $("bgSp").addEventListener("click",e=>{const b=e.target.closest("button[data-s]");if(!b)return;const v=+b.dataset.s;
  if(MY.sp===v){MY.sp=null;renderMy();return}MY.sp=v;$("myMsg").textContent="";renderMy({t:"s"});
  const slot=$("spSlot"),nb=document.querySelector(`#bgSp button[data-s="${v}"]`);fly(nb,slot,`<span class="ball sp" style="width:100%">${pad(v)}</span>`,()=>slot&&slot.classList.remove("arriving"))});
@@ -402,106 +594,58 @@ $("mySave").addEventListener("click",()=>{const r=myRule();if(!r||MY.main.length
 $("myList").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const L=mySaved();
  if(b.dataset.del){const i=L.findIndex(x=>x.id===b.dataset.del);if(i<0)return;myUndo={e:L[i],i};L.splice(i,1);mySet(L);renderMy();renderTabs();
   $("myMsg").innerHTML=`Deleted “${esc(myUndo.e.name)}”. <button id="myUndoBtn" style="min-height:36px">Undo</button>`;$("myUndoBtn").onclick=()=>{const L2=mySaved();L2.splice(myUndo.i,0,myUndo.e);mySet(L2);$("myMsg").textContent="Restored.";renderMy();renderTabs()}}
- if(b.dataset.ed){const x=L.find(y=>y.id===b.dataset.ed);if(!x)return;MY={games:x.games.slice(),main:x.m.slice(),sp:x.s,edit:x.id};$("myName").value=x.name;$("myMsg").textContent=`Editing “${x.name}”.`;renderMy();$("tray").scrollIntoView({behavior:reduce()?"auto":"smooth",block:"center"})}});
+ if(b.dataset.ed){const x=L.find(y=>y.id===b.dataset.ed);if(!x)return;MY={games:x.games.slice(),main:x.m.slice(),sp:x.s,edit:x.id};$("myName").value=x.name;$("myMsg").textContent=`Editing “${x.name}”.`;renderMy();try{$("tray").scrollIntoView({behavior:reduce()?"auto":"smooth",block:"center"})}catch(err){}}});
 $("myCopy").addEventListener("click",async()=>{const txt=mySaved().map(e=>`${e.name} (${e.games.map(g=>G[g].name).join(", ")}): ${e.m.map(pad).join(" ")}${e.s?" + "+pad(e.s):""}`).join("\n");
  try{await navigator.clipboard.writeText(txt);$("myNote").textContent="Copied your list."}catch(err){$("myNote").textContent="Copying didn't work here."}});
-function renderSlip(){const c=G[S.g],hits=parseWin(),N=S.count[S.g];
- $("nxLbl").textContent=`${c.name} · next drawing ${cur.sd.rel}`;$("nxWhen").textContent=pretty(cur.sd.next,{weekday:"long",month:"long"});const j=jackpot(S.g);$("nxJp").textContent=j?(j.fresh?`Jackpot: ${j.amt}${j.cash?" (cash value "+j.cash+")":""}`:`Last known jackpot: ${j.amt} (for ${pretty(j.for)}). The new amount isn't loaded yet.`):"";
- $("cnt").innerHTML=COUNTS.map(v=>`<button data-n="${v}" aria-pressed="${v===N}">${v}</button>`).join("");
- $("slip").classList.toggle("many",cur.lines.length>10);
- $("slip").innerHTML=cur.lines.map((l,i)=>`<li>${l.map(v=>ballH(v,"",hits&&hits.m.includes(v))).join("")}${c.sp?`<span class="plus">+</span>${ballH(cur.sps[i]," sp",hits&&hits.s===cur.sps[i])}`:""}<span class="tag">${lineTag(l,i)}</span></li>`).join("");
- const nd=new Set(cur.lines.flat()).size;$("lean").textContent=`${cur.lines.length} line${cur.lines.length===1?"":"s"} · ${nd} different numbers`+(nudge?` · set ${nudge+1}`:"")+(cur.lines.length<N?" · fewer lines fit these filters":"")}
-
-function lineTag(l,i){const H=new Set(cur.hot),Md=new Set(cur.mod);const h=l.filter(v=>H.has(v)).length,m=l.filter(v=>Md.has(v)).length,o=l.filter(v=>v%2).length;
- let t=`${h} hot · ${m} mid · ${l.length-h-m} cold · total ${l.reduce((a,b)=>a+b,0)} · ${o} odd`;if(S.method==="pairs"&&cur.meta[i]&&cur.meta[i].length===2)t=`pair ${cur.meta[i].join("–")} · `+t;return t}
-const chips=(arr,cls)=>arr.map(v=>`<span class="chip ${cls}">${v}</span>`).join("");
-function weightText(){const L=["last 30 days","last 60 days","last 90 days","how long since each number last came up"];const w=S.w.map((v,i)=>[v,L[i]]).filter(x=>x[0]>0);
- return w.length?w.map(([v,l])=>`${l} (${v}%)`).join(", "):"nothing (all weights are 0, so every number scores the same)"}
-function renderHow(){const c=G[S.g],st=cur.st,M=S.method,k=c.k,n=c.n,N=cur.lines.length,past=cur.rows.length;
- const mixTxt=k===6?"3 hot, 2 mid and 1 cold":"3 hot, 1 mid and 1 cold";
- const score=`<li><b>Score every number.</b> Each number from 1 to ${n} got a score from how often it was drawn in the ${weightText()}. They were then split into thirds. Hot (top ${cur.hot.length}): ${chips(cur.hot.slice(0,12),"ch-h")}${cur.hot.length>12?" …":""} Mid: ${chips(cur.mod.slice(0,8),"ch-m")} … Cold: ${chips(cur.cold.slice(-8),"ch-c")} …</li>`;
- const filt=`<li><b>Apply the filters.</b> ${[S.bday?"At least 3 numbers above 31":"",S.odd?"a mix of odd and even":"","no three numbers in a row","no line that has already won a past drawing"].filter(Boolean).join(", ")}.</li>`;
- const pickBest=`<li><b>Pick the best line.</b> For each line, up to 1,500 candidates were made. The app kept the one with the highest total score${S.spread?" that shares the fewest numbers with lines already chosen":""}. The set is the same every time you open it until the drawing. <i>New set</i> makes another one.</li>`;
- const sp=c.sp?`<li><b>Pick the ${c.spName}.</b> The ${c.spName}s were scored the same way. Your lines get the top ones, one per line, with no repeats until all ${c.sp} are used${M==="random"?" (shuffled at random for this method)":""}. Top ${c.spName}s: ${chips(cur.r2.slice(0,6),"ch-h")}</li>`:"";
- const steps={
- smart:[score,`<li><b>Build each line from ${mixTxt} numbers.</b> This leans on the most common numbers but still mixes in the others.</li>`,
-  `<li><b>Match past winning patterns.</b> Using all ${past} loaded drawings, a line is kept only if its numbers add up to between ${st.lo} and ${st.hi} (half of all past winning lines did), it has ${st.odd-1}–${st.odd+1} odd numbers (past winners most often had ${st.odd}), and it has ${st.high-1}–${st.high+1} numbers in the upper half (past winners most often had ${st.high}).</li>`,filt,pickBest,sp],
- hot:[score,`<li><b>Build each line from ${mixTxt} numbers.</b></li>`,filt,pickBest,sp],
- pairs:[score,`<li><b>Find the common pairs.</b> These pairs came up together most often in the last 90 days: ${st.pairs.slice(0,6).map(p=>`<span class="chip ch-h">${p.join("–")}</span>`).join(" ")}</li>`,
-  `<li><b>Build around a pair.</b> Line 1 starts with the top pair, line 2 with the second, and so on. The other ${k-2} numbers come from the top 60% of the scores.</li>`,filt,pickBest,sp],
- wheel:[score,`<li><b>Pick your pool.</b> Your top ${cur.P} numbers make the pool. It grows when you ask for more lines: ${chips(cur.Pl,"ch-h")}</li>`,
-  `<li><b>Wheel them.</b> Each line takes ${k} numbers from the pool. Each new line covers as many not-yet-used pairs of pool numbers as it can. Your ${N} line${N===1?"":"s"} cover ${cur.cov} of the pool's ${C(cur.P,2)} possible pairs. If 3 or 4 winning numbers are in the pool, they're likely to show up together on at least one line.</li>`,filt,sp],
- unpop:[score,`<li><b>Lean on numbers few people pick.</b> Many players choose birthdays (1–31), so each line has just 1 number from 1–31 and ${k-1} from 32–${n}, all ranked by score.</li>`,
-  `<li><b>Avoid human patterns.</b> No two numbers end in the same digit, and at most one is a multiple of 5.</li>`,filt,pickBest,sp],
- random:[`<li><b>Draw at random.</b> Each candidate line is ${k} random numbers from 1 to ${n}. No history is used.</li>`,filt,`<li><b>Spread them out.</b> The app kept the random candidate that shares the fewest numbers with lines already chosen.</li>`,sp]};
- $("howBody").innerHTML=`<p class="sm mute" style="margin:0">Method: <b>${$("method").selectedOptions[0].textContent}</b>. The tag on each line shows how many hot, mid and cold numbers it has, its total, and how many odd numbers it has.</p><ol>${steps[M].join("")}</ol><p class="sm mute">The truth: every line has the same chance of winning the jackpot. These steps change which numbers you play, not your odds.</p>`}
-function renderDesc(){const st=cur.st,c=G[S.g];const D={
- smart:`The most common numbers from your look-back window, kept to the patterns most past draws had: totals between ${st.lo} and ${st.hi}, about ${st.odd} odd numbers, and ${st.high} in the upper half. Lines are spread out so they share few numbers.`,
- hot:"Only the most common numbers from your look-back window, with no pattern rules.",
- pairs:"Each line is built around a pair of numbers that came up together often in the last 90 days.",
- wheel:`Your top ${cur.P} numbers are spread across your lines so the most pairs are covered. If several of them come up, more of your lines could win small prizes.`,
- unpop:"Mostly numbers above 31, with no patterns or repeated endings. Same odds, but a jackpot is less likely to be shared.",
- random:"Random numbers, just spread across your lines. Statistically as good as any other method."};$("mdesc").textContent=D[S.method]}
-function renderHeat(){const c=G[S.g],rows=cur.rows;const pick=new Set(cur.lines.flat()),pickS=new Set(cur.sps);
- const draw=(el,n,sp,ps)=>{const cn=counts(rows,n,S.win,sp);const mx=Math.max(...cn)||1;
-  el.innerHTML=Array.from({length:n},(_,i)=>{const v=i+1,a=cn[v]/mx,inv=a>.55;return`<div class="cell${ps.has(v)?" pick":""}" style="background:color-mix(in srgb,var(--g) ${Math.round(a*85)}%,transparent);${inv?"color:var(--gi)":""}"><b>${v}</b><span style="${inv?"color:inherit;opacity:.85":""}">${cn[v]}×</span></div>`}).join("")};
- draw($("heat"),c.n,false,pick);$("spTitle").hidden=$("heatSp").hidden=!c.sp;if(c.sp){$("spTitle").textContent=c.spName;draw($("heatSp"),c.sp,true,pickS)}
- const nd=rows.filter(r=>day(rows[0].d)-day(r.d)<S.win).length;$("heatNote").textContent=`${nd} drawings in the ${S.win} days up to ${pretty(rows[0].d,{year:"numeric"})}`;
- document.querySelectorAll("#win button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.d===S.win))}
-function tiers(g){const c=G[g],T=C(c.n,c.k);if(!c.sp)return[["6 numbers",1],["5 + bonus",6],["5 numbers",6*52],["4 numbers",C(6,4)*C(53,2)],["3 numbers",C(6,3)*C(53,3)]].map(([a,b])=>[a,T/b]);
- return[[5,1],[5,0],[4,1],[4,0],[3,1],[3,0],[2,1],[1,1],[0,1]].map(([m,s])=>{const p=C(5,m)*C(c.n-5,5-m)/T*(s?1/c.sp:(c.sp-1)/c.sp);return[m===0?c.spName+" only":`${m} number${m>1?"s":""}${s?" + "+c.spName:""}`,1/p]})}
-function renderOdds(){const c=G[S.g],N=Math.max(1,Math.min(100000,Math.floor(+$("lines").value||1)));
- const t=tiers(S.g),pAny=t.reduce((a,[,o])=>a+1/o,0),jack=t[0][1];
- $("oCost").textContent="$"+(c.sp?N*c.price:Math.ceil(N/2)).toLocaleString();
- const any=1-Math.pow(1-pAny,N);$("oAny").textContent=any>.995?">99%":(any*100).toFixed(any<.1?1:0)+"%";
- $("oJack").textContent=`${c.unit}. Jackpot: 1 in ${fmt(jack/N)} with ${N.toLocaleString()} line${N>1?"s":""}. Any prize: 1 in ${fmt(1/pAny)} per line.`;
- $("tiers").innerHTML=t.map(([a,o])=>`<tr><td>${a}</td><td class="r">1 in ${fmt(o)}</td></tr>`).join("")}
-function parseWin(){const v=($("win1").value.match(/\d+/g)||[]).map(Number);const c=G[S.g];if(v.length<c.k)return null;return{m:v.slice(0,c.k),s:c.sp?v[c.k]:null}}
-function renderCheck(){const c=G[S.g],w=parseWin();$("chkHelp").textContent=c.sp?`Type the 5 winning numbers, then the ${c.spName}, separated by spaces.`:"Type the 6 winning numbers, separated by spaces.";
- $("win1").placeholder=c.sp?"e.g. 05 18 26 47 59 01":"e.g. 20 24 26 30 47 49";
- if(!w){$("chkOut").textContent="";return}
- const res=cur.lines.map((l,i)=>({i,m:l.filter(v=>w.m.includes(v)).length,s:!!(c.sp&&cur.sps[i]===w.s)})).filter(r=>r.m>=3||r.s);
- const mine=mySaved().filter(e=>e.games.includes(S.g)).map(e=>({n:e.name,m:e.m.filter(v=>w.m.includes(v)).length,s:!!(c.sp&&e.s===w.s)})).filter(r=>r.m>=3||r.s);
- const mineH=mine.map(r=>`<div>${esc(r.n)}: <b>${r.m} number${r.m===1?"":"s"}${r.s?" + "+c.spName:""}</b></div>`).join("");
- $("chkOut").innerHTML=mineH+(res.length?res.map(r=>`<div>Line ${r.i+1}: <b>${r.m} number${r.m===1?"":"s"}${r.s?" + "+c.spName:""}</b></div>`).join("")+`<p class="sm mute">Matching balls are circled in green. Confirm any prize with the NY Lottery.</p>`:mineH?"":"<p class='mute'>No prize matches on these lines.</p>")}
-function chi(rows,n,k){const c=new Array(n+1).fill(0);rows.forEach(r=>r.m.forEach(x=>c[x]++));const e=rows.length*k/n;let x=0;for(let i=1;i<=n;i++)x+=(c[i]-e)**2/e;const df=n-1;return{x,df,z:(Math.cbrt(x/df)-(1-2/(9*df)))/Math.sqrt(2/(9*df))}}
-function renderData(){const c=G[S.g],rows=cur.rows,add=(ls.get("ln-add-"+S.g)||[]).length;
- $("dataNote").textContent=`${rows.length} ${c.name} drawings loaded, ${pretty(rows[rows.length-1].d,{year:"numeric"})} to ${pretty(rows[0].d,{year:"numeric"})}${add?` (including ${add} you added)`:""}. ${LIVE?"Loaded live from data.ny.gov.":"Built-in data last updated "+UPDATED+"."}`;
- const r=chi(rows,c.n,c.k);$("chi").innerHTML=`Randomness check: chi-square ${r.x.toFixed(1)} on ${r.df} degrees of freedom (z = ${r.z.toFixed(2)}). ${Math.abs(r.z)<2?"<b>This is what pure chance looks like.</b> No number is truly hot or cold.":"<b>This is outside the usual range for pure chance.</b> Recheck the data before reading anything into it."}`}
-const TIPS={pb:["Matching just the Powerball wins $4. About 1 in 25 lines wins something.","Power Play (an extra $1) multiplies the non-jackpot prizes."],
- mm:["About 1 in 23 lines wins something, and the multiplier is built into the $5 ticket.","Each line costs 2.5 times a Powerball line, so the same budget buys fewer lines."],
- lotto:["The jackpot odds are about 6 times better than Powerball or Mega Millions.","At $1 for 2 lines, it gives the most jackpot chances per dollar of the three games."]};
-const COMMON=["Play more lines in the same drawing. It's the only thing that changes your odds.","Join a lottery pool to buy more lines, and put the split in writing.","Check every ticket and enter second-chance drawings. Small prizes often go unclaimed.","Set a fixed weekly budget. Over time, every game pays back less than you spend."];
-function renderSliders(){const L=["Last 30 days","Last 60 days","Last 90 days","Overdue"];$("sliders").innerHTML=L.map((l,i)=>`<div class="rng"><label for="w${i}" style="margin:0;font-weight:400">${l}</label><input type="range" id="w${i}" min="0" max="100" step="5" value="${S.w[i]}"><output id="o${i}">${S.w[i]}%</output></div>`).join("");
- L.forEach((_,i)=>$("w"+i).addEventListener("input",e=>{S.w[i]=+e.target.value;$("o"+i).textContent=S.w[i]+"%";S.preset="custom";$("preset").value="custom";refresh()}))}
-function all(){const v=S.view,home=v==="home",my=v==="my";document.body.dataset.g=home||my?"home":S.g;$("homeView").hidden=!home;$("myView").hidden=!my;$("gameView").hidden=home||my;if(home||my){ls.set("ln-settings",S);renderTabs();home?renderHome():renderMy();return}$("lines").value=S.count[S.g];$("tips").innerHTML=[...TIPS[S.g],...COMMON].map(t=>`<li style="margin:6px 0">${t}</li>`).join("");refresh()}
-function refresh(){ls.set("ln-settings",S);renderTabs();if(S.view==="home"){renderHome();return}if(S.view==="my"){renderMy();return}cur=build(S.g);renderLatest();renderSlip();renderMine();renderDesc();renderHow();renderHeat();renderOdds();renderCheck();renderData()}
-const API={pb:"d6yy-54nr",mm:"5xaw-6ayf",lotto:"6nbc-h7bj"};
-async function live(){for(const g of Object.keys(G)){try{const c=G[g];const r=await fetch(`https://data.ny.gov/resource/${API[g]}.json?$order=draw_date%20DESC&$limit=200`);if(!r.ok)continue;const js=await r.json();
- const rows=js.map(o=>{const v=String(o.winning_numbers||"").match(/\d+/g)||[];if(c.sp&&v.length===c.k){const f=Object.keys(o).find(x=>/mega|ball/i.test(x));if(f)v.push(o[f])}return(o.draw_date||"").slice(0,10)+" "+v.slice(0,c.k+(c.sp?1:0)).map(Number).join(" ")}).filter(s=>s.split(" ").length===c.k+(c.sp?2:1));
- if(rows.length>50&&rows[0].slice(0,10)>RAW[g].slice(0,10)){RAW[g]=rows.join(";");RAWV++;LIVE=true}}catch(e){}}if(RAWV)refresh()}
-function hashView(){const h=location.hash.slice(1);if(!h||h==="home")return"home";if(h==="my-numbers")return"my";return Object.keys(G).find(x=>G[x].hash===h)||null}
-function fromHash(){const v=hashView();if(!v||v===S.view)return;S.view=v;if(G[v]&&v!==S.g){S.g=v;nudge=0;$("win1").value=""}all();window.scrollTo(0,0)}
-$("method").value=S.method;$("preset").value=S.preset;$("fBday").checked=S.bday;$("fOdd").checked=S.odd;$("fSpread").checked=S.spread;renderSliders();
+/* ---------- views ---------- */
+function all(){const v=S.view,home=v==="home",my=v==="my";document.body.dataset.g=home||my?"home":S.g;$("homeView").hidden=!home;$("myView").hidden=!my;$("gameView").hidden=home||my;
+ if(home||my){ls.set("ln-settings",S);renderTabs();home?renderHome():renderMy();return}
+ $("lines").value=S.count[S.g];$("tips").innerHTML=[...TIPS[S.g],...COMMON].map(t=>`<li style="margin:6px 0">${t}</li>`).join("");renderSliders();refresh()}
+function refresh(){ls.set("ln-settings",S);renderTabs();if(S.view==="home"){renderHome();return}if(S.view==="my"){renderMy();return}
+ cur=build(S.g);renderLatest();renderSlip();renderMine();renderDesc();renderHow();renderHeat();renderOdds();renderCheck();renderData()}
+/* ---------- live results (works where the page can reach data.ny.gov, e.g. GitHub Pages) ---------- */
+const API={pb:["d6yy-54nr","draw_date",250],mm:["5xaw-6ayf","draw_date",250],lotto:["6nbc-h7bj","draw_date",250],mfl:["a4w9-a3tp","draw_date",420],take5:["dg63-4siq","draw_date",420],
+ pick10:["bycu-cw7c","draw_date",420],numbers:["hsys-3def","draw_date",420],win4:["hsys-3def","draw_date",420],qd:["7sqk-ycpk","draw_number",1000],dots:["7sqk-ycpk","draw_number",1000]};
+const NUMS=v=>(String(v??"").match(/\d+/g)||[]).map(Number);
+function liveRows(g,js){const out=[],c=G[g];for(const o of js){const D=String(o.draw_date||"").slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(D))continue;
+ const tm=(String(o.draw_time||"").match(/^(\d{1,2}):(\d{2})/)||[]),T=tm[1]?pad(+tm[1])+":"+tm[2]:"";
+ if(g==="pb"){const v=NUMS(o.winning_numbers);if(v.length>=6)out.push(D+" "+v.slice(0,6).join(" "))}
+ else if(g==="mm"||g==="mfl"){const v=NUMS(o.winning_numbers).slice(0,5).concat(NUMS(g==="mm"?o.mega_ball:o.mill_ball).slice(0,1));if(v.length===6)out.push(D+" "+v.join(" "))}
+ else if(g==="lotto"){const v=NUMS(o.winning_numbers);if(v.length>=6)out.push(D+" "+v.slice(0,6).join(" "))}
+ else if(g==="take5")[["m",o.midday_winning_numbers],["e",o.evening_winning_numbers]].forEach(([t,f])=>{const v=NUMS(f);if(v.length>=5)out.push(D+"@"+t+" "+v.slice(0,5).join(" "))});
+ else if(g==="pick10"){const v=NUMS(o.winning_numbers);if(v.length>=20)out.push(D+" "+v.slice(0,20).join(" "))}
+ else if(g==="numbers"||g==="win4"){const k=c.k;[["m",g==="numbers"?o.midday_daily:o.midday_win_4],["e",g==="numbers"?o.evening_daily:o.evening_win_4]].forEach(([t,f])=>{if(f==null||f==="")return;const s=String(f).replace(/\D/g,"").padStart(k,"0").slice(-k);out.push(D+"@"+t+" "+s.split("").join(" "))})}
+ else if(g==="qd"){const v=NUMS(o.winning_numbers);if(T&&v.length>=20)out.push(D+"@"+T+" "+v.slice(0,20).join(" "))}
+ else if(g==="dots"){const d=NUMS(o.money_dots_winning_number),p=NUMS(o.money_dots_prize_amount);if(T&&d.length)out.push(D+"@"+T+" "+d[0]+" "+(p[0]||0))}}
+ return out.sort((a,b)=>skey(a)<skey(b)?1:-1)}
+async function live(){if(!window.fetch)return;const cache={};const get=u=>cache[u]||(cache[u]=fetch(u).then(r=>r.ok?r.json():null).catch(()=>null));
+ await Promise.all(GK.map(async g=>{const[id,ord,lim]=API[g];const js=await get(`https://data.ny.gov/resource/${id}.json?$order=${ord}%20DESC&$limit=${lim}`);if(!Array.isArray(js))return;
+  const rows=liveRows(g,js);const curFirst=(RAW[g]||"").split(";")[0]||"";if(rows.length>=10&&(!curFirst||skey(rows[0])>skey(curFirst))){RAW[g]=rows.join(";");delete DC[g];RAWV++;LIVE=true}}));
+ if(LIVE)refresh()}
+/* ---------- events ---------- */
+function hashView(){const h=location.hash.slice(1);if(!h||h==="home")return"home";if(h==="my-numbers")return"my";return GK.find(x=>G[x].hash===h)||null}
+function fromHash(){const v=hashView();if(!v||v===S.view)return;S.view=v;if(G[v]&&v!==S.g){S.g=v;nudge=0;$("win1").value=""}all();try{window.scrollTo(0,0)}catch(e){}}
+$("method").value=S.method;$("preset").value=S.preset;$("fBday").checked=S.bday;$("fOdd").checked=S.odd;$("fSpread").checked=S.spread;
 $("method").addEventListener("change",e=>{S.method=e.target.value;nudge=0;refresh()});
 $("preset").addEventListener("change",e=>{S.preset=e.target.value;if(PRESETS[S.preset]){S.w=PRESETS[S.preset].slice();renderSliders()}refresh()});
 [["fBday","bday"],["fOdd","odd"],["fSpread","spread"]].forEach(([id,k])=>$(id).addEventListener("change",e=>{S[k]=e.target.checked;refresh()}));
 $("cnt").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.count[S.g]=+b.dataset.n;$("lines").value=S.count[S.g];refresh()});
+$("spots").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.spots=+b.dataset.s;nudge=0;refresh()});
 $("shuffle").addEventListener("click",()=>{nudge++;refresh()});$("reset").addEventListener("click",()=>{nudge=0;refresh()});
-$("copy").addEventListener("click",async()=>{const c=G[S.g];const txt=`${c.name} — ${pretty(cur.sd.next,{weekday:"long",month:"long",year:"numeric"})}\n`+cur.lines.map((l,i)=>`${i+1}. ${l.map(pad).join(" ")}${c.sp?"  + "+pad(cur.sps[i]):""}`).join("\n");
- try{await navigator.clipboard.writeText(txt);$("copied").textContent=`Copied ${cur.lines.length} line${cur.lines.length===1?"":"s"}.`}catch(e){$("copied").textContent="Copying didn't work here. Press and hold the lines to select them."}});
-document.querySelectorAll("#win button").forEach(b=>b.addEventListener("click",()=>{S.win=+b.dataset.d;ls.set("ln-settings",S);renderHeat()}));
+$("copy").addEventListener("click",async()=>{const g=S.g,c=G[g];const txt=`${c.name} — ${cur.sd.every?"Quick Draw":pretty(cur.sd.nextDate,{weekday:"long",month:"long",year:"numeric"})+cur.sd.part}\n`+cur.lines.map((l,i)=>`${i+1}. ${l.map(v=>lab(g,v)).join(isD(g)?"-":" ")}${c.sp?"  + "+pad(cur.sps[i]):""}`).join("\n");
+ try{await navigator.clipboard.writeText(txt);$("copied").textContent=`Copied ${cur.lines.length} ${isD(g)?"play":"line"}${cur.lines.length===1?"":"s"}.`}catch(e){$("copied").textContent="Copying didn't work here. Press and hold the lines to select them."}});
+$("win").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.win=+b.dataset.w;ls.set("ln-settings",S);renderHeat()});
 $("lines").addEventListener("input",renderOdds);$("win1").addEventListener("input",()=>{renderCheck();renderSlip()});
-$("useLatest").addEventListener("click",()=>{const r=cur.rows[0],c=G[S.g];$("win1").value=r.m.map(pad).join(" ")+(c.sp?" "+pad(r.s):"");renderCheck();renderSlip()});
-$("addBtn").addEventListener("click",()=>{const c=G[S.g];const got=[],bad=[];$("paste").value.split(/\n/).map(s=>s.trim()).filter(Boolean).forEach(line=>{const m=line.match(/^(\d{4}-\d{2}-\d{2})\D+(.*)$/);const v=m?(m[2].match(/\d+/g)||[]).map(Number):[];const need=c.k+(c.sp?1:0);
+$("useLatest").addEventListener("click",()=>{const r=cur.rows[0],g=S.g,c=G[g];if(!r)return;$("win1").value=isD(g)?r.m.join(""):r.m.map(pad).join(" ")+(c.sp?" "+pad(r.s):"");renderCheck();renderSlip()});
+$("addBtn").addEventListener("click",()=>{const g=S.g,c=G[g];const got=[],bad=[];$("paste").value.split(/\n/).map(s=>s.trim()).filter(Boolean).forEach(line=>{const m=line.match(/^(\d{4}-\d{2}-\d{2})\D+(.*)$/);const v=m?(m[2].match(/\d+/g)||[]).map(Number):[];const need=c.k+(c.sp?1:0);
   const ok=m&&v.length===need&&v.slice(0,c.k).every(x=>x>=1&&x<=c.n)&&new Set(v.slice(0,c.k)).size===c.k&&(!c.sp||(v[c.k]>=1&&v[c.k]<=c.sp));
-  if(ok)got.push({d:m[1],m:v.slice(0,c.k).sort((a,b)=>a-b),s:c.sp?v[c.k]:null});else bad.push(line)});
- const prev=ls.get("ln-add-"+S.g)||[];ls.set("ln-add-"+S.g,[...prev.filter(p=>!got.some(g=>g.d===p.d)),...got]);
+  if(ok)got.push({d:m[1],t:"",m:v.slice(0,c.k).sort((a,b)=>a-b),s:c.sp?v[c.k]:null});else bad.push(line)});
+ const prev=ls.get("ln-add-"+g)||[];ls.set("ln-add-"+g,[...prev.filter(p=>!got.some(x=>x.d===p.d)),...got]);delete DC[g];
  $("addMsg").textContent=`Added ${got.length} drawing${got.length===1?"":"s"}.`+(bad.length?` Couldn't read ${bad.length} line${bad.length>1?"s":""}: ${bad.slice(0,2).join(" | ")}`:"");if(got.length){$("paste").value=bad.join("\n");refresh()}});
-$("clrBtn").addEventListener("click",()=>{try{localStorage.removeItem("ln-add-"+S.g)}catch(e){}$("addMsg").textContent="Removed the results you added.";refresh()});
+$("clrBtn").addEventListener("click",()=>{try{localStorage.removeItem("ln-add-"+S.g)}catch(e){}delete DC[S.g];$("addMsg").textContent="Removed the results you added.";refresh()});
 window.addEventListener("hashchange",fromHash);
-S.view=hashView()||"home";if(G[S.view])S.g=S.view;all();live();
 $("tabs").addEventListener("keydown",e=>{if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return;const i=VIEWS.indexOf(S.view)+(e.key==="ArrowRight"?1:-1);const v=VIEWS[(i+VIEWS.length)%VIEWS.length];location.hash=viewHash(v);setTimeout(()=>$("tab-"+v)&&$("tab-"+v).focus(),0)});
+S.view=hashView()||"home";if(G[S.view])S.g=S.view;all();live();
 }
 </script>
 </body></html>

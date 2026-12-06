@@ -2,7 +2,12 @@
 
 **Live app: https://jbecher728.github.io/Lucky-Numbers/** (the capital letters matter)
 
-A one-page web app that generates 10 lines a week for **Powerball**, **Mega Millions** and **NY Lotto**, weighted toward the numbers that came up most in the last 30, 60 and 90 days of winning results.
+A one-page web app that generates lines for every New York Lottery draw game, weighted toward the numbers that came up most in recent winning results:
+
+- **Jackpot games:** Powerball, Mega Millions, Millionaire for Life and NY Lotto.
+- **Daily games:** Take 5, Pick 10, Numbers, Win 4, Quick Draw and Money Dots.
+
+Money Dots is quick pick only, so the app shows its results and odds but doesn't pick numbers for it.
 
 Zero guarantee, but hey, ya never know!
 
@@ -30,7 +35,14 @@ Jackpots come from powerball.com, megamillions.com and LotteryUSA (for NY Lotto)
 |---|---|
 | Powerball | `d6yy-54nr` |
 | Mega Millions | `5xaw-6ayf` |
+| Millionaire for Life | `a4w9-a3tp` |
 | NY Lotto | `6nbc-h7bj` |
+| Take 5 | `dg63-4siq` |
+| Pick 10 | `bycu-cw7c` |
+| Numbers and Win 4 | `hsys-3def` |
+| Quick Draw and Money Dots | `7sqk-ycpk` |
+
+Quick Draw and Money Dots keep the latest 1,000 draws, and their look-back windows count draws (100, 300 or 1,000) instead of days.
 
 - `data/draws.json` holds about a year of draws.
 - `index.html` is built with that data inside it, so the app works anywhere, even offline.
