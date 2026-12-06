@@ -38,6 +38,28 @@ button.pri{background:var(--g);color:var(--gi);border-color:var(--g);font-weight
 <style>
 header{background:var(--g);color:var(--gi);transition:background .3s}
 header.band{padding-bottom:0}
+.hwrap{position:relative}
+.menubtn{position:absolute;top:0;right:0;display:flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:inherit;font-weight:700;font-size:14px}
+.menubtn svg{width:18px;height:18px}
+.menu{position:absolute;top:46px;right:0;z-index:40;min-width:220px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.22);padding:6px;display:grid}
+.menu[hidden]{display:none}
+.menu button,.menu a{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:none;color:inherit;text-align:left;font-size:15px;font-weight:600;text-decoration:none;cursor:pointer}
+.menu button:hover,.menu a:hover,.menu button:focus-visible,.menu a:focus-visible{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.menu hr{border:0;border-top:1px solid var(--line);margin:4px 6px}
+.brand{padding-right:110px}
+.modal{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:rgba(10,12,16,.55)}
+.modal[hidden]{display:none}
+.sheet{position:relative;width:min(560px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:var(--card);color:var(--ink);border-radius:20px;padding:clamp(20px,4vw,30px);box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.sheet h2{font-size:clamp(24px,4vw,30px);padding-right:44px}
+.sheet .x{position:absolute;top:12px;right:12px;width:44px;padding:0;font-size:22px;line-height:1}
+.sheet p,.sheet li{max-width:62ch}
+.tpic{display:grid;place-items:center;min-height:150px;border-radius:16px;margin:4px 0 16px;padding:16px;background:color-mix(in srgb,var(--g) 10%,transparent)}
+.tpic .row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center}
+.tdots{display:flex;gap:6px;justify-content:center;margin:14px 0 4px}.tdots span{width:8px;height:8px;border-radius:50%;background:var(--line)}.tdots span.on{background:var(--g);width:22px;border-radius:4px}
+.tnav{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+.tnav .sp{display:flex;gap:8px}
+.mini-seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card)}.mini-seg span{padding:4px 10px;font-size:13px}.mini-seg span.on{background:var(--g);color:var(--gi);font-weight:700}
+
 .brand{display:flex;align-items:center;gap:14px}.logo{width:clamp(44px,7vw,60px);height:auto;flex:none;filter:drop-shadow(0 3px 6px rgba(0,0,0,.3))}
 .tabwrap{position:relative;margin-top:16px}
 .tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;scroll-behavior:smooth}.tabs::-webkit-scrollbar{display:none}
@@ -52,7 +74,17 @@ header.band{padding-bottom:0}
 .tabs a[aria-selected=true] small{opacity:1;color:var(--mute)}
 
 </style>
-<header class="band"><div class="wrap">
+<header class="band"><div class="wrap hwrap">
+  <button class="menubtn" id="menuBtn" aria-haspopup="true" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
+  <div class="menu" id="menu" role="menu" hidden>
+    <button role="menuitem" data-open="tour">How it works</button>
+    <button role="menuitem" data-open="about">About</button>
+    <button role="menuitem" data-open="contact">Contact</button>
+    <button role="menuitem" data-open="play">Play responsibly</button>
+    <button role="menuitem" data-open="privacy">Privacy and your data</button>
+    <hr>
+    <a role="menuitem" href="https://jbecher728.github.io/Harbor/">More apps</a>
+  </div>
   <h1 class="brand"><img class="logo" src="icons/icon-192.png" alt="" width="60" height="60">Lucky Numbers</h1>
   <p style="margin:0;opacity:.9;max-width:64ch">Current results, jackpots, and your lines for the next drawing. Zero guarantee, but hey, ya never know!</p>
   <div class="tabwrap"><button class="tabarrow l" id="tabL" aria-label="Scroll tabs left" hidden>‹</button><nav class="tabs" id="tabs" role="tablist" aria-label="Sections"></nav><button class="tabarrow r" id="tabR" aria-label="Scroll tabs right" hidden>›</button></div>
@@ -73,6 +105,8 @@ header.band{padding-bottom:0}
 .dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--g);margin-right:6px;vertical-align:middle}
 .latest{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:14px}.latest .sm{margin-right:6px}
 </style>
+<div class="modal" id="modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle" id="sheet"><button class="x" id="mClose" aria-label="Close">×</button><div id="mBody"></div></div></div>
+
 <section class="band" id="homeView" hidden><div class="wrap">
   <h2 class="grp">Jackpot games</h2><div class="home" id="homeBig"></div>
   <h2 class="grp">Daily games</h2><div class="home" id="homeDaily"></div>
@@ -658,6 +692,65 @@ $("tabs").addEventListener("scroll",tabArrows,{passive:true});window.addEventLis
 [["tabL",-1],["tabR",1]].forEach(([id,d])=>$(id).addEventListener("click",()=>{const t=$("tabs");t.scrollBy({left:d*Math.max(160,t.clientWidth*.7),behavior:reduce()?"auto":"smooth"})}));
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(tabArrows);
 $("tabs").addEventListener("keydown",e=>{if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return;const i=VIEWS.indexOf(S.view)+(e.key==="ArrowRight"?1:-1);const v=VIEWS[(i+VIEWS.length)%VIEWS.length];location.hash=viewHash(v);setTimeout(()=>$("tab-"+v)&&$("tab-"+v).focus(),0)});
+
+/* ---------- menu, tutorial and info pages ---------- */
+const TOUR_KEY="ln-tour-done";let tourStep=0,lastFocus=null;
+const miniBalls=(arr,sp)=>`<div class="row">${arr.map(v=>`<span class="ball s">${pad(v)}</span>`).join("")}${sp?`<span class="plus">+</span><span class="ball s sp">${pad(sp)}</span>`:""}</div>`;
+const TOUR=[
+ {t:"Welcome to Lucky Numbers",pic:`<img src="icons/icon-192.png" alt="" width="96" height="96" style="filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))">`,
+  b:"<p>Lucky Numbers shows results and jackpots for every New York Lottery draw game, and makes number picks from recent winning numbers.</p><p>This quick tour takes under a minute. You can open it again any time from <b>Menu → How it works</b>.</p>"},
+ {t:"Start at Home",pic:`<div style="text-align:center">${miniBalls([1,28,34,39,44],16)}<div class="jp" style="margin-top:8px">$95 million<small>Jackpot · next draw tonight</small></div></div>`,
+  b:"<p><b>Home</b> shows every game's latest winning numbers, current jackpot or top prize, and next draw time.</p><p>Tap a game's button, or its tab at the top, to open that game. Swipe the tabs, or use the ‹ › arrows, to see them all.</p>"},
+ {t:"Get your lines",pic:`<div style="display:grid;gap:12px;justify-items:center"><div class="mini-seg">${[1,2,5,10,20,50].map(v=>`<span class="${v===10?"on":""}">${v}</span>`).join("")}</div>${miniBalls([7,19,33,42,58],11)}${miniBalls([3,24,31,47,66],5)}</div>`,
+  b:"<p>On a game's tab, choose how many lines you want: 1, 2, 5, 10, 20 or 50. Your lines are made for the next drawing and stay the same until then.</p><p><b>New set</b> makes another batch, and <b>Copy lines</b> copies them so you can fill out a play slip.</p>"},
+ {t:"Choose how numbers are picked",pic:`<div style="display:grid;gap:8px;justify-items:center"><div><span class="chip ch-h">hot</span> <span class="chip ch-m">mid</span> <span class="chip ch-c">cold</span></div><div class="mini-seg"><span>30 days</span><span>60 days</span><span class="on">90 days</span></div></div>`,
+  b:"<p>Every number gets a score from how often it was drawn in the last 30, 60 and 90 days. <b>Smart mix</b> builds lines mostly from hot numbers, kept to the patterns past winners had.</p><p>You can also try common pairs, a wheel, unpopular numbers or random picks. <b>How these lines were chosen</b> shows every step, using the real numbers.</p>"},
+ {t:"Save your own lucky numbers",pic:`<div class="tray" style="margin:0">${[4,12,23,35,61].map(v=>`<span class="slot"><span class="ball">${pad(v)}</span></span>`).join("")}<span class="plus">+</span><span class="slot"><span class="ball sp">09</span></span></div>`,
+  b:"<p>In <b>My Numbers</b>, tap balls to build your own sets, choose which games they're for, and save them.</p><p>Saved sets show on each game's tab, are checked against the latest draw, and are included in the ticket checker.</p>"},
+ {t:"Check tickets and odds",pic:`<div style="text-align:center"><div class="row">${[5,18,26,47,59].map((v,i)=>`<span class="ball s${i<3?" hit":""}">${pad(v)}</span>`).join("")}</div><p class="sm mute" style="margin:8px 0 0">3 numbers matched</p></div>`,
+  b:"<p>Below your lines: a heat grid of how often each number came up, the cost and odds for however many lines you play, and a checker that circles your matches.</p><p>Tap <b>Use the latest draw</b> to check your lines against the most recent drawing.</p>"},
+ {t:"The honest part",pic:`<div style="text-align:center;font-weight:800;font-size:22px;line-height:1.2">Every line has<br>the same odds</div>`,
+  b:"<p>Lottery draws are random, and the app's own randomness check shows it. No method makes a line more likely to win. Picks change <i>which</i> numbers you play, not your chances.</p><p>Play for fun and within a budget. Free, confidential help: call 1-877-8-HOPENY or text HOPENY (467369).</p>"}];
+const PAGES={
+ about:()=>`<h2 id="mTitle">About Lucky Numbers</h2><p>Lucky Numbers is a free app that shows results and jackpots for every New York Lottery draw game: Powerball, Mega Millions, Millionaire for Life, NY Lotto, Take 5, Pick 10, Numbers, Win 4, Quick Draw and Money Dots. It also makes number picks based on recent winning numbers.</p>
+  <p><b>Where the numbers come from.</b> Results come from New York State Open Data (data.ny.gov), the official results feed, and are updated every morning. Jackpots come from the Powerball and Mega Millions websites and LotteryUSA. Fixed top prizes are for a $1 play unless noted.</p>
+  <p><b>Not the official lottery.</b> Lucky Numbers isn't run by or affiliated with the New York Lottery, Powerball or Mega Millions. Always confirm results and prizes with the New York Lottery.</p>
+  <p><b>Zero guarantee, but hey, ya never know!</b> No app can predict lottery numbers. The picks are just a fun way to choose.</p>
+  <p class="sm mute">Made by Jay. Open source on <a href="https://github.com/jbecher728/Lucky-Numbers">GitHub</a>. Data last updated ${esc(UPDATED)}${LIVE?", with live results loaded":""}.</p>`,
+ contact:()=>`<h2 id="mTitle">Contact</h2><p><b>Questions, ideas or found a bug?</b> Open an issue on GitHub. That's the best way to reach me, and you can follow along as it gets fixed.</p>
+  <p><a class="go" href="https://github.com/jbecher728/Lucky-Numbers/issues/new" style="margin-top:4px">Open an issue on GitHub</a></p>
+  <p><b>Ticket, prize or claim questions</b> go to the New York Lottery, since Lucky Numbers can't help with those: <a href="https://nylottery.ny.gov/">nylottery.ny.gov</a>.</p>`,
+ play:()=>`<h2 id="mTitle">Play responsibly</h2><ul style="padding-left:20px"><li>Set a budget before you play, and stick to it.</li><li>Only spend what you'd be fine losing. Over time, every lottery game pays back less than you spend.</li><li>Don't chase losses, and don't play to pay bills or debts.</li><li>Fast games like Quick Draw run every 4 minutes, which makes it easy to spend more than you meant to.</li><li>You must be 18 or older to buy New York Lottery tickets.</li></ul>
+  <p><b>Need to talk to someone?</b> Help is free and confidential in New York, 24 hours a day: call <b>1-877-8-HOPENY</b> (1-877-846-7369) or text <b>HOPENY</b> (467369).</p>`,
+ privacy:()=>`<h2 id="mTitle">Privacy and your data</h2><p>Lucky Numbers has no accounts, ads or tracking. Nothing you enter is sent anywhere.</p>
+  <p>Your settings, saved lucky numbers and any results you add are stored only in this browser on this device. They won't move to other devices, and clearing your browser data removes them.</p>
+  <p>The app loads public draw results from data.ny.gov and fonts from Google Fonts.</p>
+  <div id="clearBox"><button id="clearData">Clear my saved data</button></div>`};
+function openModal(html,cls){lastFocus=document.activeElement;$("mBody").innerHTML=html;$("modal").hidden=false;$("sheet").className="sheet"+(cls?" "+cls:"");setTimeout(()=>$("mClose").focus(),0)}
+function closeModal(){if($("modal").hidden)return;$("modal").hidden=true;if(tourOpen){tourOpen=false;ls.set(TOUR_KEY,1)}try{lastFocus&&lastFocus.focus()}catch(e){}}
+let tourOpen=false;
+function renderTour(){const s=TOUR[tourStep],last=tourStep===TOUR.length-1;
+ $("mBody").innerHTML=`<h2 id="mTitle">${s.t}</h2><div class="tpic">${s.pic}</div>${s.b}<div class="tdots" aria-hidden="true">${TOUR.map((_,i)=>`<span class="${i===tourStep?"on":""}"></span>`).join("")}</div>
+ <div class="tnav"><button id="tSkip" class="sm" style="border:0;background:none;color:var(--mute)">${last?"":"Skip tour"}</button><span class="sp">${tourStep?`<button id="tBack">Back</button>`:""}<button class="pri" id="tNext">${last?"Start picking":"Next"}</button></span></div>
+ <p class="sm mute" style="text-align:center;margin:8px 0 0" aria-live="polite">Step ${tourStep+1} of ${TOUR.length}</p>`;
+ $("tNext").onclick=()=>{if(last)closeModal();else{tourStep++;renderTour();$("tNext").focus()}};
+ if($("tBack"))$("tBack").onclick=()=>{tourStep--;renderTour();($("tBack")||$("tNext")).focus()};
+ $("tSkip").onclick=closeModal;if(last)$("tSkip").style.visibility="hidden"}
+function openTour(){tourStep=0;tourOpen=true;openModal("");renderTour()}
+function openPage(k){if(k==="tour"){openTour();return}openModal(PAGES[k]());if(k==="privacy")$("clearData").onclick=()=>{
+ $("clearBox").innerHTML=`<p><b>Clear your settings and saved lucky numbers on this device?</b> This can't be undone.</p><div class="btns" style="margin-top:6px"><button class="pri" id="clearYes">Yes, clear it</button><button id="clearNo">Keep my data</button></div>`;
+ $("clearNo").onclick=()=>{openPage("privacy")};$("clearYes").onclick=()=>{try{Object.keys(localStorage).filter(k=>k.startsWith("ln-")).forEach(k=>localStorage.removeItem(k))}catch(e){}GK.forEach(g=>delete DC[g]);ls.set(TOUR_KEY,1);$("clearBox").innerHTML="<p><b>Done.</b> Your saved data was cleared.</p>";refresh()}}}
+function setMenu(open){$("menu").hidden=!open;$("menuBtn").setAttribute("aria-expanded",open);if(open){const f=$("menu").querySelector("[role=menuitem]");f&&f.focus()}}
+$("menuBtn").addEventListener("click",e=>{e.stopPropagation();setMenu($("menu").hidden)});
+$("menu").addEventListener("click",e=>{const b=e.target.closest("[data-open]");if(!b)return;setMenu(false);openPage(b.dataset.open)});
+$("menu").addEventListener("keydown",e=>{const items=[...$("menu").querySelectorAll("[role=menuitem]")],i=items.indexOf(document.activeElement);
+ if(e.key==="ArrowDown"){e.preventDefault();items[(i+1)%items.length].focus()}if(e.key==="ArrowUp"){e.preventDefault();items[(i-1+items.length)%items.length].focus()}if(e.key==="Escape"){setMenu(false);$("menuBtn").focus()}});
+document.addEventListener("click",e=>{if(!$("menu").hidden&&!e.target.closest("#menu"))setMenu(false)});
+$("mClose").addEventListener("click",closeModal);$("modal").addEventListener("click",e=>{if(e.target===$("modal"))closeModal()});
+document.addEventListener("keydown",e=>{if($("modal").hidden)return;if(e.key==="Escape")closeModal();
+ if(tourOpen&&(e.key==="ArrowRight"||e.key==="ArrowLeft")&&!e.target.closest("input,textarea")){const b=$(e.key==="ArrowRight"?"tNext":"tBack");b&&b.click()}
+ if(e.key==="Tab"){const f=[...$("sheet").querySelectorAll("button,a[href],input")].filter(x=>!x.disabled&&x.offsetParent!==null);if(!f.length)return;const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
+if(!ls.get(TOUR_KEY))setTimeout(openTour,400);
 S.view=hashView()||"home";if(G[S.view])S.g=S.view;all();live();
 }
 </script>
