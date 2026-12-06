@@ -82,9 +82,11 @@ header.band{padding-bottom:0}
 <style>
 .my{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px;align-items:start}
 @media(max-width:900px){.my{grid-template-columns:minmax(0,1fr)}}
-.gpick{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px}
-.gpick label{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;cursor:pointer;font-weight:600}
-.gpick input{width:20px;height:20px;accent-color:var(--g);margin:0}
+.gpick{display:flex;gap:5px;flex-wrap:wrap;margin:4px 0 2px}
+.gpick label{display:flex;align-items:center;gap:5px;min-height:28px;padding:0 9px;border:1px solid var(--line);border-radius:999px;cursor:pointer;font-weight:600;font-size:13px;line-height:1}
+.gpick input{width:14px;height:14px;accent-color:var(--g);margin:0}
+.gpick .dot{width:8px;height:8px;margin-right:0}
+.btns.mini{gap:6px;margin-top:10px}.btns.mini button{min-height:30px;padding:0 12px;font-size:13px}
 .gpick label:has(input:checked){border-color:var(--g);box-shadow:inset 0 0 0 1px var(--g)}
 .tray{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:68px;padding:12px;border-radius:16px;background:color-mix(in srgb,var(--g) 8%,transparent);margin:12px 0}
 .slot{width:clamp(38px,7vw,48px);aspect-ratio:1;border-radius:50%;border:2px dashed var(--line);display:grid;place-items:center;flex:none}
@@ -115,7 +117,7 @@ header.band{padding-bottom:0}
     <div class="tray" id="tray" aria-label="Your picks"></div>
     <label for="myName" class="sm mute">Name (optional)</label>
     <input class="name" id="myName" maxlength="40" placeholder="e.g. Birthdays, Dad's numbers" autocomplete="off">
-    <div class="btns"><button class="pri" id="mySave" disabled>Save to my list</button><button id="myClear">Clear</button><button id="myQuick">Fill the rest at random</button></div>
+    <div class="btns mini"><button class="pri" id="mySave" disabled>Save to my list</button><button id="myClear">Clear</button><button id="myQuick" title="Fill the rest at random">Random fill</button></div>
     <p class="sm" id="myMsg" aria-live="polite"></p>
     <h3 style="margin:18px 0 0" id="mainHead">Numbers</h3>
     <div class="bgrid" id="bgMain"></div>
