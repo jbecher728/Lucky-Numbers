@@ -39,9 +39,15 @@ button.pri{background:var(--g);color:var(--gi);border-color:var(--g);font-weight
 header{background:var(--g);color:var(--gi);transition:background .3s}
 header.band{padding-bottom:0}
 .brand{display:flex;align-items:center;gap:14px}.logo{width:clamp(44px,7vw,60px);height:auto;flex:none;filter:drop-shadow(0 3px 6px rgba(0,0,0,.3))}
-.tabs{display:flex;gap:6px;margin-top:20px;overflow-x:auto;scrollbar-width:none}
-.tabs a{flex:1 1 0;min-width:96px;max-width:240px;display:flex;flex-direction:column;justify-content:center;min-height:56px;padding:8px 14px;border-radius:14px 14px 0 0;background:rgba(255,255,255,.14);color:inherit;text-decoration:none;font-weight:700;line-height:1.2}
-.tabs a small{font-weight:400;font-size:13px;opacity:.85}
+.tabwrap{position:relative;margin-top:16px}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;scroll-behavior:smooth}.tabs::-webkit-scrollbar{display:none}
+.tabs a{flex:0 0 auto;display:flex;flex-direction:column;justify-content:center;min-height:44px;padding:5px 12px;border-radius:12px 12px 0 0;background:rgba(255,255,255,.14);color:inherit;text-decoration:none;font-weight:700;font-size:14px;line-height:1.2;white-space:nowrap}
+.tabs a small{font-weight:400;font-size:12px;opacity:.85}
+.tabs .dot{width:9px;height:9px;margin-right:5px}
+.tabarrow{position:absolute;top:0;bottom:0;z-index:2;width:44px;min-height:0;padding:0;border:0;border-radius:0;color:var(--gi);font-size:26px;font-weight:800;line-height:1;cursor:pointer;display:grid;place-items:center}
+.tabarrow.l{left:0;justify-items:start;padding-left:2px;background:linear-gradient(90deg,var(--g) 50%,transparent)}
+.tabarrow.r{right:0;justify-items:end;padding-right:2px;background:linear-gradient(270deg,var(--g) 50%,transparent)}
+.tabarrow[hidden]{display:none}
 .tabs a[aria-selected=true]{background:var(--bg);color:var(--ink)}
 .tabs a[aria-selected=true] small{opacity:1;color:var(--mute)}
 
@@ -49,7 +55,7 @@ header.band{padding-bottom:0}
 <header class="band"><div class="wrap">
   <h1 class="brand"><img class="logo" src="icons/icon-192.png" alt="" width="60" height="60">Lucky Numbers</h1>
   <p style="margin:0;opacity:.9;max-width:64ch">Current results, jackpots, and your lines for the next drawing. Zero guarantee, but hey, ya never know!</p>
-  <nav class="tabs" id="tabs" role="tablist" aria-label="Sections"></nav>
+  <div class="tabwrap"><button class="tabarrow l" id="tabL" aria-label="Scroll tabs left" hidden>‹</button><nav class="tabs" id="tabs" role="tablist" aria-label="Sections"></nav><button class="tabarrow r" id="tabR" aria-label="Scroll tabs right" hidden>›</button></div>
 </div></header>
 
 <style>
@@ -397,7 +403,9 @@ function drawBalls(g,r,cls){const c=G[g];if(c.type==="dots")return dotH(r.m[0],r
 const VIEWS=["home",...GK,"my"];
 const viewHash=v=>v==="home"?"home":v==="my"?"my-numbers":G[v].hash;
 function renderTabs(){$("tabs").innerHTML=VIEWS.map(v=>{const sel=v===S.view,p=G[v]?prize(v):null;
- return`<a role="tab" id="tab-${v}" href="#${viewHash(v)}" aria-selected="${sel}" tabindex="${sel?0:-1}" ${G[v]?`data-c="${v}"`:""}>${v==="home"?"Home":v==="my"?"My Numbers":`<span><span class="dot"></span>${G[v].tab||G[v].name}</span>`}<small>${v==="home"?"All results":v==="my"?(mySaved().length?mySaved().length+" saved":"Save your own"):p&&p.short?p.short:"&nbsp;"}</small></a>`}).join("")}
+ return`<a role="tab" id="tab-${v}" href="#${viewHash(v)}" aria-selected="${sel}" tabindex="${sel?0:-1}" ${G[v]?`data-c="${v}"`:""}>${v==="home"?"Home":v==="my"?"My Numbers":`<span><span class="dot"></span>${G[v].tab||G[v].name}</span>`}<small>${v==="home"?"All results":v==="my"?(mySaved().length?mySaved().length+" saved":"Save your own"):p&&p.short?p.short:"&nbsp;"}</small></a>`}).join("");keepTab()}
+function tabArrows(){const t=$("tabs");$("tabL").hidden=t.scrollLeft<=2;$("tabR").hidden=t.scrollLeft+t.clientWidth>=t.scrollWidth-2}
+function keepTab(){const t=$("tabs"),a=$("tab-"+S.view);if(a){const pad=48;if(a.offsetLeft<t.scrollLeft+pad)t.scrollLeft=Math.max(0,a.offsetLeft-pad);else if(a.offsetLeft+a.offsetWidth>t.scrollLeft+t.clientWidth-pad)t.scrollLeft=a.offsetLeft+a.offsetWidth-t.clientWidth+pad}tabArrows()}
 function homeCard(g){const c=G[g],rows=draws(g),r=rows[0],sd=sched(g),p=prize(g);
  return`<article class="card gcard" data-c="${g}"><div class="top"><h2><span class="dot"></span>${c.name}</h2><span class="sm mute">${r?rowWhen(r,{weekday:"long"}):""}</span></div>
  ${r?`<div class="balls">${drawBalls(g,r,c.type==="keno"?" s":"")}</div>`:`<p class="mute">Results will appear after the next data update.</p>`}
@@ -644,6 +652,9 @@ $("addBtn").addEventListener("click",()=>{const g=S.g,c=G[g];const got=[],bad=[]
  $("addMsg").textContent=`Added ${got.length} drawing${got.length===1?"":"s"}.`+(bad.length?` Couldn't read ${bad.length} line${bad.length>1?"s":""}: ${bad.slice(0,2).join(" | ")}`:"");if(got.length){$("paste").value=bad.join("\n");refresh()}});
 $("clrBtn").addEventListener("click",()=>{try{localStorage.removeItem("ln-add-"+S.g)}catch(e){}delete DC[S.g];$("addMsg").textContent="Removed the results you added.";refresh()});
 window.addEventListener("hashchange",fromHash);
+$("tabs").addEventListener("scroll",tabArrows,{passive:true});window.addEventListener("resize",tabArrows);
+[["tabL",-1],["tabR",1]].forEach(([id,d])=>$(id).addEventListener("click",()=>{const t=$("tabs");t.scrollBy({left:d*Math.max(160,t.clientWidth*.7),behavior:reduce()?"auto":"smooth"})}));
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(tabArrows);
 $("tabs").addEventListener("keydown",e=>{if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return;const i=VIEWS.indexOf(S.view)+(e.key==="ArrowRight"?1:-1);const v=VIEWS[(i+VIEWS.length)%VIEWS.length];location.hash=viewHash(v);setTimeout(()=>$("tab-"+v)&&$("tab-"+v).focus(),0)});
 S.view=hashView()||"home";if(G[S.view])S.g=S.view;all();live();
 }
